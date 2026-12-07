@@ -63,6 +63,7 @@ names. A target that selects nothing checks nothing.
 | `root`   | The whole file.                                                                    |
 | `index`  | The position in the last list a `*` matched, or `-1`.                              |
 | `path`   | The texts the `*` segments matched, in order: a field name, or a position. For a kind, those of every locator that led to the node, outer first. |
+| `kinds`  | Every kind of the packs of the check, written `pack:Kind`, sorted.                 |
 | values   | Every value and graph of the pack and of the packs it depends on, by name.        |
 
 A whole number in the file is a CEL `int`, unless it only fits a `uint`; any other number is a `double`.

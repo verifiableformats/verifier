@@ -661,6 +661,8 @@ mod tests {
     fn values_and_graphs_need_free_names() {
         let reserved = json!({"id": "p", "version": "0.1.0", "says": "x", "values": [{"name": "root", "is": "1"}]});
         assert_eq!(error(&reserved, &json!([])), "pack.json: the name \"root\" is taken");
+        let kinds = json!({"id": "p", "version": "0.1.0", "says": "x", "values": [{"name": "kinds", "is": "1"}]});
+        assert_eq!(error(&kinds, &json!([])), "pack.json: the name \"kinds\" is taken");
         let twice = json!({"id": "p", "version": "0.1.0", "says": "x", "values": [{"name": "a", "is": "1"}],
             "graphs": [{"name": "a", "nodes": "/n/*", "edges": "[]"}]});
         assert_eq!(error(&twice, &json!([])), "pack.json: the name \"a\" is taken");

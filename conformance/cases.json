@@ -353,6 +353,21 @@
     },
     {
       "pack": "forms",
+      "file": "files/forms/declared.json",
+      "valid": true,
+      "note": "kinds is the sorted list of every kind of the packs in use."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/declared-unknown.json",
+      "valid": false,
+      "problems": [
+        "forms.declared"
+      ],
+      "note": "A kind of a pack the file does not use is not in kinds."
+    },
+    {
+      "pack": "forms",
       "file": "files/forms/good.json",
       "valid": true,
       "note": "Each kind is checked by its pack; a part whose kind is null or empty is not located."

@@ -84,7 +84,7 @@ no further, when:
 ## Locators
 
 A locator finds the nodes of a kind. `at` is a pattern (see [Rules](./rules#targets)) and `kind` an expression that
-reads the node as `self`, with `root`, `index` and `path`, and gives the node's kind as `pack:Kind`, or null or the
+reads the node as `self`, with `root`, `index`, `path` and `kinds`, and gives the node's kind as `pack:Kind`, or null or the
 empty text for none:
 
 ```json
@@ -106,11 +106,11 @@ locates the kinds inside its own.
 ## Values
 
 Each value has a `name` and an expression `is`. The engine computes the values in order, after the kinds pass. An
-expression reads `root`, the whole file, every earlier value by name, and the values and graphs of the packs the pack
+expression reads `root`, the whole file, `kinds`, every kind of the packs of the check, every earlier value by name, and the values and graphs of the packs the pack
 depends on. Every rule of the pack reads every one of those.
 
 Names are small letters, digits and `_`. A value or graph MUST NOT take a name another value or graph of the pack
-takes, nor `root`, `self`, `index` or `path`.
+takes, nor `root`, `self`, `index`, `path` or `kinds`.
 
 ## Graphs
 

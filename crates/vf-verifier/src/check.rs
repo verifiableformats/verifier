@@ -6,6 +6,7 @@
 //! phases in order, a phase only when the pack's earlier phases found nothing.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
+use std::sync::Arc;
 
 use cel::Value as CelValue;
 use serde_json::Value;
@@ -96,6 +97,34 @@ pub(crate) fn run(text: &str, given: &[Pack], library: &Library) -> Report {
     Report::new(text, references, problems)
 }
 
+/// What every expression of a check reads besides its own names: the file as `root`, and every kind of the packs in
+/// use, sorted, as `kinds`.
+struct Base {
+    root: CelValue,
+    kinds: CelValue,
+}
+
+impl Base {
+    fn new(set: &[&Pack], root: &Value) -> Self {
+        let kinds: BTreeSet<String> = set
+            .iter()
+            .flat_map(|pack| pack.kinds().map(move |name| format!("{}:{name}", pack.id())))
+            .collect();
+        Self {
+            root: to_cel(root),
+            kinds: CelValue::List(Arc::new(
+                kinds.into_iter().map(|kind| CelValue::String(Arc::new(kind))).collect(),
+            )),
+        }
+    }
+
+    fn context(&self) -> cel::Context<'static, 'static> {
+        let mut context = expr::root_context(self.root.clone());
+        context.add_variable_from_value("kinds", self.kinds.clone());
+        context
+    }
+}
+
 /// The shape, the kinds and the rules, gate after gate.
 fn find(set: &[&Pack], root: &Value, problems: &mut Vec<Problem>) {
     for pack in set {
@@ -117,8 +146,8 @@ fn find(set: &[&Pack], root: &Value, problems: &mut Vec<Problem>) {
     if !problems.is_empty() {
         return;
     }
-    let root_cel = to_cel(root);
-    let located = locate(set, root, &root_cel, problems);
+    let base = Base::new(set, root);
+    let located = locate(set, root, &base, problems);
     if !problems.is_empty() {
         return;
     }
@@ -145,10 +174,10 @@ fn find(set: &[&Pack], root: &Value, problems: &mut Vec<Problem>) {
     if !problems.is_empty() {
         return;
     }
-    let scopes = names(set, root, &root_cel, problems);
+    let scopes = names(set, root, &base, problems);
     for pack in set {
         if let Some(names) = scopes.get(pack.id()) {
-            rules(pack, names, root, &root_cel, &located, problems);
+            rules(pack, names, root, &base, &located, problems);
         }
     }
 }
@@ -344,13 +373,8 @@ fn order<'a>(set: &[&'a Pack]) -> Result<Vec<&'a Pack>, &'a Pack> {
 
 /// Every node of a kind: first what each pack's top-level locators find in the file, then, again and again, what
 /// locators find inside nodes of the kinds they look in. Each node is located once per kind.
-fn locate<'a>(
-    set: &[&Pack],
-    root: &'a Value,
-    root_cel: &CelValue,
-    problems: &mut Vec<Problem>,
-) -> Vec<(String, Node<'a>)> {
-    let context = expr::root_context(root_cel.clone());
+fn locate<'a>(set: &[&Pack], root: &'a Value, base: &Base, problems: &mut Vec<Problem>) -> Vec<(String, Node<'a>)> {
+    let context = base.context();
     let mut located: Vec<(String, Node<'a>)> = Vec::new();
     let mut seen: BTreeSet<(String, String)> = BTreeSet::new();
     let mut next = 0;
@@ -443,7 +467,7 @@ fn join<'a>(outer: &Node<'a>, inner: Node<'a>) -> Node<'a> {
 fn names(
     set: &[&Pack],
     root: &Value,
-    root_cel: &CelValue,
+    base: &Base,
     problems: &mut Vec<Problem>,
 ) -> HashMap<String, Vec<(String, CelValue)>> {
     let mut own: HashMap<&str, Vec<(String, CelValue)>> = HashMap::new();
@@ -456,7 +480,7 @@ fn names(
                 None => continue 'packs,
             }
         }
-        let mut context = expr::root_context(root_cel.clone());
+        let mut context = base.context();
         for (name, value) in &names {
             context.add_variable_from_value(name.clone(), value.clone());
         }
@@ -503,11 +527,11 @@ fn rules(
     pack: &Pack,
     names: &[(String, CelValue)],
     root: &Value,
-    root_cel: &CelValue,
+    base: &Base,
     located: &[(String, Node<'_>)],
     problems: &mut Vec<Problem>,
 ) {
-    let mut context = expr::root_context(root_cel.clone());
+    let mut context = base.context();
     for (name, value) in names {
         context.add_variable_from_value(name.clone(), value.clone());
     }

@@ -12,6 +12,12 @@
         "type": "string"
       }
     },
+    "declared": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "parts": {
       "type": "array",
       "items": {
