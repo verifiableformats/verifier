@@ -1,0 +1,23 @@
+{
+  "id": "forms",
+  "version": "0.1.0",
+  "says": "A file of parts, each of a kind from a pack the file uses.",
+  "shape": {
+    "schema": "file.schema.json"
+  },
+  "uses": {
+    "at": "/uses"
+  },
+  "locate": [
+    {
+      "at": "/parts/*",
+      "kind": "has(self.kind) ? self.kind : null"
+    }
+  ],
+  "values": [
+    {
+      "name": "part_ids",
+      "is": "root.parts.map(p, p.id)"
+    }
+  ]
+}

@@ -15,6 +15,13 @@ pub const EXPRESSION: &str = "verifier.expression";
 /// The code of a problem the engine reports when a file is not JSON and no pack checks its shape.
 pub const JSON: &str = "verifier.json";
 
+/// The code of a problem the engine reports when a pack the check needs is missing or does not fit with the others:
+/// not in the library, two versions of one pack, a shared problem code, a name clash or a loop of dependencies.
+pub const PACK: &str = "verifier.pack";
+
+/// The code of a problem the engine reports when the file gives a node a kind that no pack in use declares.
+pub const KIND: &str = "verifier.kind";
+
 /// One thing a check found wrong.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Problem {

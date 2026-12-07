@@ -20,9 +20,9 @@
         "enum": ["law", "craft", "practice", "desire"]
       },
       "target": {
-        "description": "Where the rule looks: a JSON Pointer in which a segment * matches every item of a list or field of an object. The empty text is the whole file.",
+        "description": "Where the rule looks: a kind, written pack:Kind, for every node located as that kind; or a JSON Pointer in which a segment * matches every item of a list or field of an object, the empty text being the whole file.",
         "type": "string",
-        "pattern": "^(/[^/]*)*$"
+        "pattern": "^((/[^/]*)*|[a-z][a-z0-9]*(-[a-z0-9]+)*:[A-Z][A-Za-z0-9]*)$"
       },
       "phase": {
         "description": "The phase the rule runs in, one the pack names. Defaults to the first.",

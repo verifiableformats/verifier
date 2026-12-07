@@ -14,21 +14,31 @@
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 
+mod cases;
+mod check;
 mod expr;
 mod functions;
 mod graph;
+mod library;
 mod pack;
 mod report;
 mod rule;
 mod shape;
 
-pub use pack::{Case, Cases, Outcome, PACK_SCHEMA, Pack, PackError, RULES_SCHEMA, Source};
-pub use report::{EXPRESSION, JSON, PackRef, Problem, Report, sarif};
+pub use cases::{Case, Cases, Outcome};
+pub use library::Library;
+pub use pack::{PACK_SCHEMA, Pack, PackError, RULES_SCHEMA, Source};
+pub use report::{EXPRESSION, JSON, KIND, PACK, PackRef, Problem, Report, sarif};
 pub use rule::{Rule, Strength};
 
-/// Checks a file, given as text, with each pack in turn, and reports every problem they find.
+/// Checks a file, given as text, with the packs given, and reports every problem they find. A pack the file uses, or
+/// a pack depends on, is a problem, since there is no library to find it in: use [`check_with`] for those.
 pub fn check(text: &str, packs: &[Pack]) -> Report {
-    let parsed = serde_json::from_str(text).map_err(|error| error.to_string());
-    let problems = packs.iter().flat_map(|pack| pack.find(&parsed)).collect();
-    Report::new(text, packs.iter().map(Pack::reference).collect(), problems)
+    check::run(text, packs, &Library::default())
+}
+
+/// Checks a file, given as text, with the packs given and every pack the file uses or they depend on, found in
+/// `library`, and reports every problem they find.
+pub fn check_with(text: &str, packs: &[Pack], library: &Library) -> Report {
+    check::run(text, packs, library)
 }

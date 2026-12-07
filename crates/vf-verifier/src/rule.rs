@@ -54,7 +54,7 @@ pub struct Rule {
     pub says: String,
     /// Where the rule comes from.
     pub origin: String,
-    pub(crate) pattern: Pattern,
+    pub(crate) selector: Selector,
     pub(crate) phase_index: usize,
     pub(crate) check: Expr,
 }
@@ -64,6 +64,42 @@ impl Rule {
     pub fn check(&self) -> &str {
         self.check.source()
     }
+}
+
+/// Where a rule looks: the values a pattern selects, or every node located as a kind.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Selector {
+    Pattern(Pattern),
+    Kind(String),
+}
+
+impl Selector {
+    /// Reads a rule's target: a kind written `pack:Kind`, or a pattern.
+    pub fn parse(text: &str) -> Result<Self, String> {
+        if is_kind(text) {
+            Ok(Self::Kind(text.to_owned()))
+        } else {
+            Pattern::parse(text).map(Self::Pattern)
+        }
+    }
+}
+
+/// Whether a text names a kind: a pack id, a colon and a kind name that starts with a capital letter.
+pub(crate) fn is_kind(text: &str) -> bool {
+    split_kind(text).is_some()
+}
+
+/// A kind's pack id and name, when the text names a kind.
+pub(crate) fn split_kind(text: &str) -> Option<(&str, &str)> {
+    let (pack, name) = text.split_once(':')?;
+    let pack_ok = pack.starts_with(|c: char| c.is_ascii_lowercase())
+        && !pack.ends_with('-')
+        && !pack.contains("--")
+        && pack
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+    let name_ok = name.starts_with(|c: char| c.is_ascii_uppercase()) && name.chars().all(|c| c.is_ascii_alphanumeric());
+    (pack_ok && name_ok).then_some((pack, name))
 }
 
 /// A segment of a pattern: one field or item, or every one.
@@ -112,6 +148,11 @@ impl Pattern {
             })
             .collect();
         Ok(Self { segments })
+    }
+
+    /// Whether the pattern has no wildcard, so that it selects one value at most.
+    pub fn is_plain(&self) -> bool {
+        self.segments.iter().all(|segment| matches!(segment, Segment::Key(_)))
     }
 
     /// Every value the pattern selects in `root`, in the order of the file: list items by position, object fields
@@ -227,6 +268,28 @@ mod tests {
         assert_eq!(pointers("/a~1b/c~0d", &root), ["/a~1b/c~0d"]);
         assert!(pointers("/steps/2", &root).is_empty());
         assert!(pointers("/missing/*", &root).is_empty());
+    }
+
+    #[test]
+    fn a_target_is_a_kind_or_a_pattern() {
+        assert_eq!(
+            Selector::parse("food:MenuItem"),
+            Ok(Selector::Kind("food:MenuItem".into()))
+        );
+        assert!(matches!(Selector::parse("/items/*"), Ok(Selector::Pattern(_))));
+        assert!(matches!(Selector::parse(""), Ok(Selector::Pattern(_))));
+        assert!(Selector::parse("food:menuItem").is_err());
+        assert_eq!(split_kind("app-ui:Screen2"), Some(("app-ui", "Screen2")));
+        for text in ["Food:Item", "food:", ":Item", "food-:Item", "food:Item:x", "food::Item"] {
+            assert_eq!(split_kind(text), None, "{text}");
+        }
+    }
+
+    #[test]
+    fn a_plain_pattern_has_no_wildcard() {
+        assert!(Pattern::parse("/uses").unwrap().is_plain());
+        assert!(Pattern::parse("").unwrap().is_plain());
+        assert!(!Pattern::parse("/uses/*").unwrap().is_plain());
     }
 
     #[test]

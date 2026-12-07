@@ -1,0 +1,10 @@
+[
+  {
+    "id": "forms.id.unique",
+    "strength": "craft",
+    "target": "/parts/*",
+    "check": "part_ids.filter(i, i == self.id).size() == 1",
+    "says": "Two parts have the same id.",
+    "origin": "verifier conformance"
+  }
+]

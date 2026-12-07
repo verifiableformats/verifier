@@ -1,0 +1,10 @@
+[
+  {
+    "id": "forms.id.unique",
+    "strength": "craft",
+    "target": "",
+    "check": "true",
+    "says": "Never.",
+    "origin": "verifier conformance"
+  }
+]

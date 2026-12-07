@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand, ValueEnum};
-use vf_verifier::{Cases, Outcome, Pack, PackError, Report, check, sarif};
+use vf_verifier::{Cases, Library, Outcome, Pack, PackError, Report, check_with, sarif};
 
 #[derive(Parser)]
 #[command(
@@ -32,6 +32,9 @@ enum Command {
         /// A pack folder to check with; give it once per pack.
         #[arg(long = "pack", required = true)]
         packs: Vec<PathBuf>,
+        /// The folder of packs where the packs a file uses, and the packs they depend on, are found.
+        #[arg(long = "packs")]
+        library: Option<PathBuf>,
         /// How to print the result.
         #[arg(long, value_enum, default_value_t = Format::Text)]
         format: Format,
@@ -44,6 +47,9 @@ enum Command {
         /// The pack folders.
         #[arg(required = true)]
         dirs: Vec<PathBuf>,
+        /// The folder of packs where the packs the examples use, and the packs they depend on, are found.
+        #[arg(long = "packs")]
+        library: Option<PathBuf>,
     },
     /// Run a cases file: each file must pass, or have exactly the problem codes its case lists.
     Test {
@@ -52,7 +58,8 @@ enum Command {
         /// A pack folder to check every case with; give it once per pack.
         #[arg(long = "pack")]
         packs: Vec<PathBuf>,
-        /// The folder of packs that cases naming a pack are checked with.
+        /// The folder of packs: cases naming a pack are checked with that pack's folder in it, and the packs a file
+        /// uses, and the packs they depend on, are found in it.
         #[arg(long = "packs")]
         packs_dir: Option<PathBuf>,
     },
@@ -91,10 +98,11 @@ fn main() -> ExitCode {
         Command::Check {
             files,
             packs,
+            library,
             format,
             sarif,
-        } => run_check(&files, &packs, format, sarif.as_deref()),
-        Command::TestPack { dirs } => run_test_pack(&dirs),
+        } => run_check(&files, &packs, library.as_deref(), format, sarif.as_deref()),
+        Command::TestPack { dirs, library } => run_test_pack(&dirs, library.as_deref()),
         Command::Test {
             cases,
             packs,
@@ -118,12 +126,23 @@ fn load_packs(dirs: &[PathBuf]) -> Result<Vec<Pack>, Failure> {
         .collect()
 }
 
-fn run_check(files: &[PathBuf], dirs: &[PathBuf], format: Format, sarif_path: Option<&Path>) -> Result<bool, Failure> {
+fn load_library(dir: Option<&Path>) -> Result<Library, Failure> {
+    dir.map_or_else(|| Ok(Library::default()), |dir| Ok(Library::load(dir)?))
+}
+
+fn run_check(
+    files: &[PathBuf],
+    dirs: &[PathBuf],
+    library: Option<&Path>,
+    format: Format,
+    sarif_path: Option<&Path>,
+) -> Result<bool, Failure> {
     let packs = load_packs(dirs)?;
+    let library = load_library(library)?;
     let mut reports: Vec<(String, Report)> = Vec::with_capacity(files.len());
     for file in files {
         let text = fs::read_to_string(file).map_err(|error| Failure(format!("{}: {error}", file.display())))?;
-        reports.push((file.display().to_string(), check(&text, &packs)));
+        reports.push((file.display().to_string(), check_with(&text, &packs, &library)));
     }
     let named: Vec<(&str, &Report)> = reports.iter().map(|(name, report)| (name.as_str(), report)).collect();
     let log = || serde_json::to_string_pretty(&sarif(&named)).expect("a SARIF log serializes");
@@ -159,11 +178,12 @@ fn print_outcomes(name: &str, outcomes: &[Outcome]) -> bool {
     failed.is_empty()
 }
 
-fn run_test_pack(dirs: &[PathBuf]) -> Result<bool, Failure> {
+fn run_test_pack(dirs: &[PathBuf], library: Option<&Path>) -> Result<bool, Failure> {
+    let library = load_library(library)?;
     let mut passed = true;
     for dir in dirs {
         let pack = Pack::load(dir).map_err(|error| Failure(format!("{}: {error}", dir.display())))?;
-        let outcomes = pack.test(dir)?;
+        let outcomes = pack.test(dir, &library)?;
         passed &= print_outcomes(&format!("{}@{}", pack.id(), pack.version()), &outcomes);
     }
     Ok(passed)
@@ -186,8 +206,9 @@ fn run_test(cases_path: &Path, dirs: &[PathBuf], packs_dir: Option<&Path>) -> Re
             return Err(Failure(format!("{} names no pack; give --pack", case.file)));
         }
     }
+    let library = load_library(packs_dir)?;
     let base = cases_path.parent().unwrap_or(Path::new("."));
-    let outcomes = cases.run(base, |case| {
+    let outcomes = cases.run(base, &library, |case| {
         Ok(case
             .pack
             .as_ref()

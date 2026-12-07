@@ -1,0 +1,10 @@
+[
+  {
+    "id": "drinks.size",
+    "strength": "craft",
+    "target": "drinks:Drink",
+    "check": "self.ml > 0",
+    "says": "A drink holds nothing.",
+    "origin": "verifier conformance"
+  }
+]

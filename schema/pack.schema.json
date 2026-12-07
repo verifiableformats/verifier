@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://verifiableformats.org/schema/verifier-pack-0.schema.json",
   "title": "Verifier pack manifest, version 0",
-  "description": "The pack.json file of a verifier pack: what the pack is, the schema files it checks shape with, the values and graphs its rules read, and the order of its phases. The rules themselves are in rules.json.",
+  "description": "The pack.json file of a verifier pack: what the pack is, the packs it depends on, the schemas it checks shape with, its kinds and how to locate them, the values and graphs its rules read, and the order of its phases. The rules themselves are in rules.json.",
   "type": "object",
   "required": [
     "id",
@@ -16,14 +16,11 @@
     },
     "id": {
       "description": "The pack's name. It never changes once published.",
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-      "maxLength": 64
+      "$ref": "#/$defs/id"
     },
     "version": {
       "description": "The pack's version, in Semantic Versioning.",
-      "type": "string",
-      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+      "$ref": "#/$defs/version"
     },
     "says": {
       "description": "What the pack checks, in one plain sentence.",
@@ -49,25 +46,85 @@
         }
       }
     },
-    "shape": {
-      "description": "The JSON Schema the whole file must meet before any rule runs.",
+    "depends": {
+      "description": "The packs this pack builds on, each id with the exact version. Its rules may target their kinds and read their values and graphs.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/version"
+      }
+    },
+    "uses": {
+      "description": "Where the file names the packs it uses, as a list of id@version. A check finds each of them, and the packs they depend on, in its library.",
       "type": "object",
       "required": [
-        "schema"
+        "at"
       ],
       "additionalProperties": false,
       "properties": {
+        "at": {
+          "description": "A JSON Pointer to the list, without *.",
+          "$ref": "#/$defs/pattern"
+        }
+      }
+    },
+    "shape": {
+      "description": "The problem code of shape: of the whole file against a JSON Schema, of the file when it is not JSON, and of every node of the pack's kinds against its kind's schema.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
         "schema": {
+          "description": "The JSON Schema the whole file must meet before any rule runs.",
           "$ref": "#/$defs/file"
         },
         "code": {
-          "description": "The problem code of a file that is not JSON or does not meet the schema. Defaults to the pack id followed by .shape.",
+          "description": "The problem code of a shape problem. Defaults to the pack id followed by .shape.",
           "$ref": "#/$defs/code"
         },
         "says": {
           "description": "The plain sentence for that problem.",
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "kinds": {
+      "description": "The kinds of nodes the pack knows, each by its name with the JSON Schema a node of that kind must meet. Other packs and rules name a kind as pack:Kind.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z0-9]*$",
+        "maxLength": 64
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "locate": {
+      "description": "How to find the nodes of each kind. Locators run on the file, then again inside each node found, until no new node is found.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "in": {
+            "description": "Look only inside the nodes located as this kind. Without it, look in the whole file.",
+            "$ref": "#/$defs/kind"
+          },
+          "at": {
+            "description": "Where to look, from the file or from each node of the kind in.",
+            "$ref": "#/$defs/pattern"
+          },
+          "kind": {
+            "description": "The kind of a node there, written pack:Kind; null or the empty text means the node is of no kind. It reads self, root, index and path.",
+            "$ref": "#/$defs/expression"
+          }
         }
       }
     },
@@ -131,6 +188,20 @@
     }
   },
   "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+    },
+    "kind": {
+      "description": "A kind of a pack: the pack id, a colon and the kind's name.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*:[A-Z][A-Za-z0-9]*$"
+    },
     "name": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]*$",

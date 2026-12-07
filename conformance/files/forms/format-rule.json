@@ -1,0 +1,29 @@
+{
+  "uses": [
+    "dishes@0.2.0",
+    "drinks@0.1.0"
+  ],
+  "parts": [
+    {
+      "id": "a",
+      "kind": "dishes:Dish",
+      "name": "Soup",
+      "price": 10,
+      "options": [
+        {
+          "name": "Bread",
+          "extra": 2
+        }
+      ],
+      "pairs": "b"
+    },
+    {
+      "id": "b",
+      "kind": "drinks:Drink",
+      "ml": 300
+    },
+    {
+      "id": "a"
+    }
+  ]
+}

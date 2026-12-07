@@ -1,0 +1,14 @@
+{
+  "id": "shadow",
+  "version": "0.1.0",
+  "says": "Names a value as forms does.",
+  "depends": {
+    "forms": "0.1.0"
+  },
+  "values": [
+    {
+      "name": "part_ids",
+      "is": "[]"
+    }
+  ]
+}

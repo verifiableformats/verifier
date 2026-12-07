@@ -1,0 +1,34 @@
+[
+  {
+    "id": "dishes.price",
+    "strength": "craft",
+    "target": "dishes:Dish",
+    "check": "self.price > 0",
+    "says": "A dish costs nothing.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "dishes.option.extra",
+    "strength": "craft",
+    "target": "dishes:Option",
+    "check": "self.extra >= 0",
+    "says": "An option takes money off.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "dishes.option.where",
+    "strength": "craft",
+    "target": "dishes:Option",
+    "check": "root.parts[int(path[0])].options[index] == self",
+    "says": "An option's path and index do not lead to it.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "dishes.pairs",
+    "strength": "craft",
+    "target": "dishes:Dish",
+    "check": "!has(self.pairs) || self.pairs in part_ids",
+    "says": "A dish pairs with a part that is not there.",
+    "origin": "verifier conformance"
+  }
+]

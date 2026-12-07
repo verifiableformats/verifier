@@ -1,0 +1,23 @@
+{
+  "id": "dishes",
+  "version": "0.2.0",
+  "says": "Dishes and their options.",
+  "shape": {
+    "code": "dishes.shape",
+    "says": "A dish or an option does not have the shape of its kind."
+  },
+  "depends": {
+    "forms": "0.1.0"
+  },
+  "kinds": {
+    "Dish": "kinds/Dish.schema.json",
+    "Option": "kinds/Option.schema.json"
+  },
+  "locate": [
+    {
+      "in": "dishes:Dish",
+      "at": "/options/*",
+      "kind": "'dishes:Option'"
+    }
+  ]
+}
