@@ -56,7 +56,7 @@ mod tests {
         let found = shape.mismatches(&json!({"b": 1, "a": "x"}));
         let locations: Vec<_> = found.iter().map(|m| m.location.as_str()).collect();
         assert_eq!(locations, ["/a", "/b"]);
-        assert!(shape.mismatches(&json!({"a": 1})).is_empty());
+        assert_eq!(shape.mismatches(&json!({"a": 1})), Vec::new());
     }
 
     #[test]
