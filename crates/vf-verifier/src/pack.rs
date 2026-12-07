@@ -19,10 +19,10 @@ use crate::rule::{Pattern, Rule, Selector, Strength, split_kind};
 use crate::shape::Shape;
 
 /// The schema of pack.json.
-pub const PACK_SCHEMA: &str = include_str!("../schema/pack.schema.json");
+pub const PACK_SCHEMA: &str = include_str!("../schema/verifier-pack-0.schema.json");
 
 /// The schema of rules.json.
-pub const RULES_SCHEMA: &str = include_str!("../schema/rules.schema.json");
+pub const RULES_SCHEMA: &str = include_str!("../schema/verifier-rules-0.schema.json");
 
 static PACK_SHAPE: LazyLock<Shape> = LazyLock::new(|| {
     Shape::new(&serde_json::from_str(PACK_SCHEMA).expect("the pack schema is JSON")).expect("the pack schema compiles")

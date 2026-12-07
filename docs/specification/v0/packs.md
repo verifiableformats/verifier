@@ -17,8 +17,8 @@ food/
 Every path a pack names MUST stay inside its folder: no leading `/`, no `..` segment and no segment that starts with
 `.`. A schema MUST NOT refer to anything outside itself, so that a pack is checked offline.
 
-`pack.json` MUST meet [`pack.schema.json`](https://github.com/verifiableformats/verifier/blob/main/schema/pack.schema.json)
-and `rules.json` MUST meet [`rules.schema.json`](https://github.com/verifiableformats/verifier/blob/main/schema/rules.schema.json).
+`pack.json` MUST meet [`verifier-pack-0.schema.json`](https://github.com/verifiableformats/verifier/blob/main/schema/verifier-pack-0.schema.json)
+and `rules.json` MUST meet [`verifier-rules-0.schema.json`](https://github.com/verifiableformats/verifier/blob/main/schema/verifier-rules-0.schema.json).
 
 ## pack.json
 
