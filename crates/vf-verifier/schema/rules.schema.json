@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verifiableformats.org/schema/verifier-rules-0.schema.json",
+  "title": "Verifier rules, version 0",
+  "description": "The rules.json file of a verifier pack, and of a file of criteria a person approved: a list of rules, each with an id that is also the code of the problem it reports.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "strength", "target", "check", "says", "origin"],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "description": "The rule's id and the code of the problem it reports. It never changes once published.",
+        "type": "string",
+        "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+        "maxLength": 128
+      },
+      "strength": {
+        "description": "Who may change or waive the rule: law (nobody waives it), craft (only the pack's maintainers change it, for everyone), practice (the owner of a work may waive it at one place, on record) or desire (a criterion the person approved for one work).",
+        "enum": ["law", "craft", "practice", "desire"]
+      },
+      "target": {
+        "description": "Where the rule looks: a JSON Pointer in which a segment * matches every item of a list or field of an object. The empty text is the whole file.",
+        "type": "string",
+        "pattern": "^(/[^/]*)*$"
+      },
+      "phase": {
+        "description": "The phase the rule runs in, one the pack names. Defaults to the first.",
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "check": {
+        "description": "A Common Expression Language (CEL) expression that is true where the rule holds.",
+        "type": "string",
+        "minLength": 1
+      },
+      "says": {
+        "description": "What is wrong where the rule does not hold, in one plain sentence.",
+        "type": "string",
+        "minLength": 1
+      },
+      "origin": {
+        "description": "Where the rule comes from: a specification, a law, or the real failure it was written after.",
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

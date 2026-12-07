@@ -1,0 +1,10 @@
+[
+  {
+    "id": "shape.name.blank",
+    "strength": "craft",
+    "target": "",
+    "check": "self.name.trim() != ''",
+    "says": "The name is blank.",
+    "origin": "verifier conformance"
+  }
+]

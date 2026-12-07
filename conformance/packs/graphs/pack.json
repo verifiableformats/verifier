@@ -1,0 +1,18 @@
+{
+  "id": "graphs",
+  "version": "0.1.0",
+  "says": "Tasks wait for each other without a loop.",
+  "graphs": [
+    {
+      "name": "needs",
+      "nodes": "/tasks/*",
+      "key": "self.id",
+      "edges": "has(self.needs) ? self.needs : []"
+    },
+    {
+      "name": "before",
+      "nodes": "/tasks/*",
+      "edges": "index > 0 ? [index - 1, 99, -1] : []"
+    }
+  ]
+}

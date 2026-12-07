@@ -1,0 +1,9 @@
+{
+  "id": "phases",
+  "version": "0.1.0",
+  "says": "Fields first, then references.",
+  "phases": [
+    "fields",
+    "references"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "default-code",
+  "version": "0.1.0",
+  "says": "A file is a list.",
+  "shape": {
+    "schema": "file.schema.json"
+  }
+}

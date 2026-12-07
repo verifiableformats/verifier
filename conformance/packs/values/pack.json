@@ -1,0 +1,15 @@
+{
+  "id": "values",
+  "version": "0.1.0",
+  "says": "Every link names a known page.",
+  "values": [
+    {
+      "name": "ids",
+      "is": "root.pages.map(p, p.id)"
+    },
+    {
+      "name": "count",
+      "is": "ids.size()"
+    }
+  ]
+}

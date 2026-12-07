@@ -1,0 +1,50 @@
+[
+  {
+    "id": "targets.item",
+    "strength": "craft",
+    "target": "/items/*",
+    "check": "self.price > 0",
+    "says": "An item costs nothing.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "targets.field",
+    "strength": "craft",
+    "target": "/data/*",
+    "check": "self.size() > 0",
+    "says": "A field of data is empty.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "targets.nested",
+    "strength": "craft",
+    "target": "/groups/*/members/*",
+    "check": "path.size() == 2 && self == path[0] + '-' + path[1] && index == int(path[1])",
+    "says": "A member is not named after its group and place.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "targets.index",
+    "strength": "craft",
+    "target": "/order/*",
+    "check": "self == index",
+    "says": "A number is not its own place.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "targets.escaped",
+    "strength": "craft",
+    "target": "/a~1b/c~0d",
+    "check": "self == true",
+    "says": "The escaped field is not true.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "targets.root",
+    "strength": "craft",
+    "target": "",
+    "check": "root == self && index == -1 && path.size() == 0",
+    "says": "The whole file is not itself.",
+    "origin": "verifier conformance"
+  }
+]

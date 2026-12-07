@@ -1,0 +1,355 @@
+{
+  "description": "Engine conformance. Each case checks one file with one pack from packs/. A valid file has no problem; an invalid file has exactly the listed problem codes.",
+  "cases": [
+    {
+      "pack": "shape",
+      "file": "files/shape/valid.json",
+      "valid": true,
+      "note": "An object with a name meets the shape and the rule."
+    },
+    {
+      "pack": "shape",
+      "file": "files/shape/missing-name.json",
+      "valid": false,
+      "problems": [
+        "shape.invalid"
+      ],
+      "note": "A required field is missing: the shape code, and no rule runs."
+    },
+    {
+      "pack": "shape",
+      "file": "files/shape/two-errors.json",
+      "valid": false,
+      "problems": [
+        "shape.invalid"
+      ],
+      "note": "Two schema errors give the one shape code."
+    },
+    {
+      "pack": "shape",
+      "file": "files/shape/not-json.json",
+      "valid": false,
+      "problems": [
+        "shape.invalid"
+      ],
+      "note": "A file that is not JSON gets the shape code."
+    },
+    {
+      "pack": "shape",
+      "file": "files/shape/blank-name.json",
+      "valid": false,
+      "problems": [
+        "shape.name.blank"
+      ],
+      "note": "The shape passes, so the rule runs."
+    },
+    {
+      "pack": "default-code",
+      "file": "files/default-code/object.json",
+      "valid": false,
+      "problems": [
+        "default-code.shape"
+      ],
+      "note": "Without a code, the shape code is the pack id followed by .shape."
+    },
+    {
+      "pack": "default-code",
+      "file": "files/default-code/list.json",
+      "valid": true,
+      "note": "A pack with no rules passes a file that meets its shape."
+    },
+    {
+      "pack": "phases",
+      "file": "files/phases/all-good.json",
+      "valid": true,
+      "note": "Every rule holds."
+    },
+    {
+      "pack": "phases",
+      "file": "files/phases/first-phase.json",
+      "valid": false,
+      "problems": [
+        "phases.a",
+        "phases.b",
+        "phases.d"
+      ],
+      "note": "Every rule of the first phase runs, a rule without a phase is in the first, and the second phase does not run."
+    },
+    {
+      "pack": "phases",
+      "file": "files/phases/second-phase.json",
+      "valid": false,
+      "problems": [
+        "phases.c"
+      ],
+      "note": "The second phase runs when the first found nothing."
+    },
+    {
+      "pack": "targets",
+      "file": "files/targets/all-good.json",
+      "valid": true,
+      "note": "Every target holds."
+    },
+    {
+      "pack": "targets",
+      "file": "files/targets/absent.json",
+      "valid": true,
+      "note": "A target that points nowhere has nothing to check."
+    },
+    {
+      "pack": "targets",
+      "file": "files/targets/list-item.json",
+      "valid": false,
+      "problems": [
+        "targets.item"
+      ],
+      "note": "One item of a list breaks the rule."
+    },
+    {
+      "pack": "targets",
+      "file": "files/targets/object-field.json",
+      "valid": false,
+      "problems": [
+        "targets.field"
+      ],
+      "note": "One field of an object breaks the rule."
+    },
+    {
+      "pack": "targets",
+      "file": "files/targets/nested.json",
+      "valid": false,
+      "problems": [
+        "targets.nested"
+      ],
+      "note": "Nested wildcards give path, and index is the place in the last list."
+    },
+    {
+      "pack": "targets",
+      "file": "files/targets/index.json",
+      "valid": false,
+      "problems": [
+        "targets.index"
+      ],
+      "note": "index is the place in the last list a wildcard matched."
+    },
+    {
+      "pack": "targets",
+      "file": "files/targets/escaped.json",
+      "valid": false,
+      "problems": [
+        "targets.escaped"
+      ],
+      "note": "~1 is / and ~0 is ~ in a target."
+    },
+    {
+      "pack": "values",
+      "file": "files/values/good.json",
+      "valid": true,
+      "note": "Every link names a page."
+    },
+    {
+      "pack": "values",
+      "file": "files/values/unknown-link.json",
+      "valid": false,
+      "problems": [
+        "values.link"
+      ],
+      "note": "A value read by a rule."
+    },
+    {
+      "pack": "values",
+      "file": "files/values/too-many.json",
+      "valid": false,
+      "problems": [
+        "values.count"
+      ],
+      "note": "A value read by a later value."
+    },
+    {
+      "pack": "graphs",
+      "file": "files/graphs/chain.json",
+      "valid": true,
+      "note": "Keys and positions that name no node are left out."
+    },
+    {
+      "pack": "graphs",
+      "file": "files/graphs/loop.json",
+      "valid": false,
+      "problems": [
+        "graphs.loop"
+      ],
+      "note": "A loop through three nodes is found on each of them."
+    },
+    {
+      "pack": "graphs",
+      "file": "files/graphs/self-loop.json",
+      "valid": false,
+      "problems": [
+        "graphs.loop"
+      ],
+      "note": "A node that points to itself reaches itself."
+    },
+    {
+      "pack": "graphs",
+      "file": "files/graphs/transitive.json",
+      "valid": true,
+      "note": "Reach is transitive and sorted, and a node can point to a later one."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/good.json",
+      "valid": true,
+      "note": "Every function gives what the rules expect."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/not-a-day.json",
+      "valid": false,
+      "problems": [
+        "functions.datetime"
+      ],
+      "note": "February has no 30th."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/no-offset.json",
+      "valid": false,
+      "problems": [
+        "functions.datetime"
+      ],
+      "note": "A date and time needs its offset."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/leap-day.json",
+      "valid": true,
+      "note": "A leap day, with a fraction of a second."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/zero-duration.json",
+      "valid": false,
+      "problems": [
+        "functions.duration"
+      ],
+      "note": "A duration of zero is not above zero."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/weeks.json",
+      "valid": true,
+      "note": "A duration in weeks."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/bare-t.json",
+      "valid": false,
+      "problems": [
+        "functions.duration"
+      ],
+      "note": "A duration may not end with T."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/same-instant.json",
+      "valid": false,
+      "problems": [
+        "functions.order"
+      ],
+      "note": "The same instant in two offsets."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/unknown-ref.json",
+      "valid": false,
+      "problems": [
+        "functions.refs"
+      ],
+      "note": "find_all gives the first group of each match."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/deep-text.json",
+      "valid": false,
+      "problems": [
+        "functions.texts"
+      ],
+      "note": "texts looks into lists and objects at any depth."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/blank-pick.json",
+      "valid": false,
+      "problems": [
+        "functions.pick"
+      ],
+      "note": "pick keeps only the named fields."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/many.json",
+      "valid": false,
+      "problems": [
+        "functions.list_of"
+      ],
+      "note": "list_of keeps a list as it is."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/no-index.json",
+      "valid": false,
+      "problems": [
+        "functions.index_of"
+      ],
+      "note": "index_of gives -1 when the value is absent."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/wrong-total.json",
+      "valid": false,
+      "problems": [
+        "functions.sum"
+      ],
+      "note": "sum adds whole numbers exactly."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/empty-sum.json",
+      "valid": true,
+      "note": "The sum of nothing is 0."
+    },
+    {
+      "pack": "functions",
+      "file": "files/functions/bad-expr.json",
+      "valid": false,
+      "problems": [
+        "functions.parses_cel"
+      ],
+      "note": "parses_cel is false for text that does not compile."
+    },
+    {
+      "pack": "errors",
+      "file": "files/errors/absent-field.json",
+      "valid": false,
+      "problems": [
+        "verifier.expression"
+      ],
+      "note": "Reading a field that is not there is an expression error."
+    },
+    {
+      "pack": "errors",
+      "file": "files/errors/not-bool.json",
+      "valid": false,
+      "problems": [
+        "verifier.expression"
+      ],
+      "note": "A check that is neither true nor false is an expression error."
+    },
+    {
+      "pack": "errors",
+      "file": "files/errors/good.json",
+      "valid": true,
+      "note": "Both rules hold."
+    }
+  ]
+}
