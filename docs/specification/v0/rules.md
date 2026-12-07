@@ -45,7 +45,10 @@ Version 0 of the engine reports the strength of every problem. Waivers come in a
 
 ## Targets
 
-A target is a [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) in which a segment `*` matches every item of a
+A target is a kind, written `pack:Kind`, or a pattern. A kind target checks the rule at every node located as that kind,
+in the order they were located; the kind MUST be one of the pack's own or of a pack it depends on.
+
+A pattern is a [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) in which a segment `*` matches every item of a
 list and every field of an object. The empty text is the whole file. `~1` stands for `/` and `~0` for `~`, and a
 segment of digits selects an item of a list by its position.
 
@@ -59,8 +62,8 @@ names. A target that selects nothing checks nothing.
 | `self`   | The value the target selected.                                                     |
 | `root`   | The whole file.                                                                    |
 | `index`  | The position in the last list a `*` matched, or `-1`.                              |
-| `path`   | The texts the `*` segments matched, in order: a field name, or a position.         |
-| values   | Every value and graph of the pack, by name.                                        |
+| `path`   | The texts the `*` segments matched, in order: a field name, or a position. For a kind, those of every locator that led to the node, outer first. |
+| values   | Every value and graph of the pack and of the packs it depends on, by name.        |
 
 A whole number in the file is a CEL `int`, unless it only fits a `uint`; any other number is a `double`.
 

@@ -22,16 +22,21 @@ values and graphs computed from the file, and rules written in the
 
 ## How a check runs
 
-For each pack, in the order given:
+A check runs in gates. Each gate runs only when every earlier gate found no problem.
 
-1. **Shape.** When the pack has a shape, the file MUST be JSON and MUST meet the pack's JSON Schema. Otherwise the
-   check reports the pack's shape code and goes no further with that pack.
-2. **Values and graphs.** The engine computes the pack's [values](./packs#values), in order, then its
-   [graphs](./packs#graphs).
-3. **Phases.** The engine runs the rules of each [phase](./packs#phases) in order. A phase runs only when the shape
-   and every earlier phase found no problem.
+1. **Packs.** The packs given, then every pack the file [uses](./packs#uses-and-depends) and every pack those depend
+   on, found in a library of packs. A pack that is missing, or two versions of one pack, is the problem
+   `verifier.pack`.
+2. **Shape.** For every pack with a file schema, the file MUST be JSON and MUST meet it. Otherwise the check reports
+   the pack's shape code.
+3. **Kinds.** The packs' [locators](./packs#locators) find the nodes of each kind, and every node MUST meet its
+   kind's schema, under the shape code of the kind's pack.
+4. **Values and graphs.** Each pack computes its [values](./packs#values), in order, then its
+   [graphs](./packs#graphs), after the packs it depends on.
+5. **Phases.** Each pack runs the rules of its [phases](./packs#phases) in order. A phase runs only when the pack's
+   earlier phases found no problem.
 
-A file passes when no pack finds a problem.
+A file passes when the check finds no problem.
 
 ## Parts of this specification
 
@@ -47,5 +52,7 @@ A file passes when no pack finds a problem.
 
 - **File**: what is checked, a JSON document.
 - **Pack**: a folder with the knowledge of a domain as data.
+- **Kind**: a sort of node a pack knows, such as a dish of a menu, written `pack:Kind`.
+- **Library**: the packs a check may take the packs it needs from.
 - **Rule**: a check with an id, a strength, a target and a sentence.
 - **Problem**: a place where a rule does not hold, reported with the rule's id as its code.

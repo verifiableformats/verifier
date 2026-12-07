@@ -19,6 +19,7 @@ that never changes and a JSON Pointer to where it is. The same file and the same
 cargo install --path crates/vf-verifier-cli
 verify check plan.vpf.json --pack packs/vpf            # ends with 1 when a file has a problem
 verify check plan.vpf.json --pack packs/vpf --sarif report.sarif
+verify check menu.json --pack packs/core --packs packs # find the packs the file uses in packs/
 verify test-pack packs/vpf                             # run a pack's own examples
 verify explain step.when --pack packs/vpf              # what a problem code means
 ```
@@ -34,7 +35,7 @@ several-problems.vpf.json: 5 problems (vpf@1.1.0)
 In a [VPF](https://verifiableplanformat.org) plan, the verifier is a proof by command:
 
 ```json
-{ "by": "algorithm", "run": "verify check menu.json --pack packs/food --sarif reports/menu.sarif" }
+{ "by": "algorithm", "run": "verify check menu.json --pack packs/core --packs packs --sarif reports/menu.sarif" }
 ```
 
 ## The library

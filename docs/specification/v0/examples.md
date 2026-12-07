@@ -31,12 +31,13 @@ examples/
 - A file under `pass/` has a valid case, a file under `fail/` an invalid one, and every file in those folders has a
   case.
 
-`verify test-pack <folder>` runs a pack's examples and ends with 0 only when every case gives what it says. A pack's
-CI SHOULD run it on every change.
+`verify test-pack <folder> --packs <library>` runs a pack's examples, finding the packs they use and the packs it
+depends on in the library folder, and ends with 0 only when every case gives what it says. A pack's CI SHOULD run it on
+every change.
 
 A suite of many packs, such as a format's conformance cases, uses the same file. Each case MAY name the `pack` to check
 its file with, and its `file` is relative to the folder of `cases.json`. `verify test cases.json --packs <folder>` runs
-it.
+it, with that folder as the library as well.
 
 ## When practice finds a failure
 

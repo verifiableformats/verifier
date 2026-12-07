@@ -34,6 +34,8 @@ order the packs, phases, rules and places were checked.
 | --------------------- | -------------------------------------------------------------------------- |
 | `verifier.expression` | A rule, value or graph cannot be evaluated, or a check is not true or false. |
 | `verifier.json`       | The file is not JSON and the pack has no shape to report it.               |
+| `verifier.pack`       | A pack the check needs is missing or does not fit; see [Packs](./packs#uses-and-depends). |
+| `verifier.kind`       | The file gives a node a kind that no pack of the check declares.           |
 
 ## SARIF
 
