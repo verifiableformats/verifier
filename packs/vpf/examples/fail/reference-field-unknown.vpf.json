@@ -1,0 +1,11 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A company open in Sao Paulo",
+  "steps": [
+    {
+      "id": "taxes",
+      "do": "Register {{lookup.number}}.",
+      "by": "person"
+    }
+  ]
+}

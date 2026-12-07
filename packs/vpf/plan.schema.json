@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verifiableplanformat.org/schema/vpf-1.1.schema.json",
+  "title": "Verifiable Plan Format, version 1.1",
+  "description": "The shape of a plan. A plan that matches it may still have problems that only a checker finds; see section 6 of the specification.",
+  "type": "object",
+  "required": ["$schema", "wish", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "vpf/1.1" },
+    "wish": { "type": "string", "description": "What the person wants, in their words." },
+    "start": { "$ref": "#/$defs/start" },
+    "limits": { "$ref": "#/$defs/limits" },
+    "steps": { "type": "array", "items": { "$ref": "#/$defs/step" }, "description": "1 to 200 steps. Without after, each waits for the one written before it." }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "deadline": {
+      "type": "string",
+      "description": "A date and time with its offset from UTC (RFC 3339), or an ISO 8601 duration in weeks, days, hours, minutes and seconds, above zero."
+    },
+    "moment": {
+      "type": "string",
+      "description": "From or until when runs start: a date and time with its offset from UTC (RFC 3339)."
+    },
+    "ids": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+    "start": {
+      "description": "When a run starts.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["on"],
+          "additionalProperties": false,
+          "properties": { "on": { "const": "asked" }, "from": { "$ref": "#/$defs/moment" }, "until": { "$ref": "#/$defs/moment" } }
+        },
+        {
+          "type": "object",
+          "required": ["on", "time"],
+          "additionalProperties": false,
+          "properties": {
+            "on": { "const": "schedule" },
+            "days": { "type": "array", "items": { "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] } },
+            "dates": { "type": "array", "items": { "type": "integer" }, "description": "Days of the month, 1 to 31." },
+            "time": { "type": "string", "description": "HH:MM, from 00:00 to 23:59." },
+            "from": { "$ref": "#/$defs/moment" },
+            "until": { "$ref": "#/$defs/moment" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["on", "minutes"],
+          "additionalProperties": false,
+          "properties": { "on": { "const": "every" }, "minutes": { "$ref": "#/$defs/count" }, "from": { "$ref": "#/$defs/moment" }, "until": { "$ref": "#/$defs/moment" } }
+        },
+        {
+          "type": "object",
+          "required": ["on", "paths"],
+          "additionalProperties": false,
+          "properties": { "on": { "const": "files" }, "paths": { "type": "array", "items": { "type": "string" } }, "from": { "$ref": "#/$defs/moment" }, "until": { "$ref": "#/$defs/moment" } }
+        },
+        {
+          "type": "object",
+          "required": ["on"],
+          "additionalProperties": false,
+          "properties": { "on": { "const": "request" }, "from": { "$ref": "#/$defs/moment" }, "until": { "$ref": "#/$defs/moment" } }
+        }
+      ]
+    },
+    "limits": {
+      "description": "How far one run may go.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repeats": { "$ref": "#/$defs/count", "default": 3 },
+        "deadline": { "$ref": "#/$defs/deadline", "description": "When a run must be done. No limit of time when absent." },
+        "cost": { "type": "number" },
+        "month": { "type": "number" }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "do", "by"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "do": { "type": "string" },
+        "by": { "enum": ["agent", "algorithm", "person", "plan"] },
+        "proof": {
+          "oneOf": [
+            { "$ref": "#/$defs/proof" },
+            { "type": "array", "items": { "$ref": "#/$defs/proof" } }
+          ]
+        },
+        "after": { "type": "array", "items": { "type": "string" }, "description": "The steps it waits for." },
+        "deadline": { "$ref": "#/$defs/deadline" },
+        "not_before": { "$ref": "#/$defs/deadline", "description": "The soonest it may start: a date, or a wait after the steps it waits for." },
+        "choices": { "type": "array", "items": { "type": "string" } },
+        "when": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The one answer of an earlier step it is for." },
+        "for_each": { "type": "string", "description": "An earlier step whose answer is a list." },
+        "one_by_one": { "type": "boolean", "description": "With for_each: true does the items one after the other." },
+        "irreversible": { "type": "boolean", "description": "True when the work cannot be undone: the person approves before it starts." },
+        "run": { "type": "string" },
+        "on_fail": { "const": "agent" },
+        "agent": { "type": "string" },
+        "model": { "type": "string" },
+        "tools": { "type": "array", "items": { "enum": ["read", "write", "commands", "internet", "screen"] } },
+        "person": { "$ref": "#/$defs/ids", "description": "Who does a person's step: one id or a list." },
+        "plan": { "type": "string" },
+        "asked": {
+          "description": "What a plan's step asks the plan it names: its {{asked}}, a text or an object of named values. The step's do when absent.",
+          "oneOf": [{ "type": "string" }, { "type": "object" }]
+        }
+      }
+    },
+    "proof": {
+      "type": "object",
+      "required": ["by"],
+      "additionalProperties": false,
+      "properties": {
+        "by": { "enum": ["algorithm", "agent", "person"] },
+        "run": { "type": "string" },
+        "needs": { "type": "array", "items": { "$ref": "#/$defs/need" } },
+        "check": { "type": "string" },
+        "agent": { "type": "string" },
+        "model": { "type": "string" },
+        "tools": { "type": "array", "items": { "enum": ["read", "write", "commands", "internet", "screen"] }, "description": "The kinds of tools the agent that proves may use: read, and internet." },
+        "ask": { "type": "string" },
+        "person": { "$ref": "#/$defs/ids" },
+        "back_to": { "type": "array", "items": { "type": "string" }, "description": "Earlier steps a refusal may send the work back to." },
+        "when": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The one answer of an earlier step this proof is asked for." }
+      }
+    },
+    "need": {
+      "description": "One thing the work must leave in the folder.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["need", "path"],
+          "additionalProperties": false,
+          "properties": {
+            "need": { "const": "files" },
+            "path": { "type": "string" },
+            "at_least": { "$ref": "#/$defs/count", "default": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["need", "path"],
+          "additionalProperties": false,
+          "properties": { "need": { "const": "folder" }, "path": { "type": "string" } }
+        },
+        {
+          "type": "object",
+          "required": ["need", "path", "files"],
+          "additionalProperties": false,
+          "properties": { "need": { "const": "names" }, "path": { "type": "string" }, "files": { "type": "string" } }
+        },
+        {
+          "type": "object",
+          "required": ["need", "path", "headings"],
+          "additionalProperties": false,
+          "properties": {
+            "need": { "const": "headings" },
+            "path": { "type": "string" },
+            "headings": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["need", "path"],
+          "additionalProperties": false,
+          "properties": {
+            "need": { "const": "repository" },
+            "path": { "type": "string" },
+            "branch": { "type": "string" }
+          }
+        }
+      ]
+    }
+  }
+}

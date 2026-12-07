@@ -1,0 +1,21 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A company open in Sao Paulo",
+  "steps": [
+    {
+      "id": "idea",
+      "do": "Describe the business.",
+      "by": "person"
+    },
+    {
+      "id": "register",
+      "do": "Register the company for: {{idea}}",
+      "by": "person",
+      "person": "dra-lucia",
+      "proof": {
+        "by": "algorithm",
+        "run": "check-registry --active"
+      }
+    }
+  ]
+}

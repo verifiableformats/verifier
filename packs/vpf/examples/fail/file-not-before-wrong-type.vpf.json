@@ -1,0 +1,12 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A wall on the second floor",
+  "steps": [
+    {
+      "id": "walls",
+      "do": "Raise the walls.",
+      "by": "person",
+      "not_before": 7
+    }
+  ]
+}

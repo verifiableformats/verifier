@@ -1,0 +1,1011 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "Too long",
+  "steps": [
+    {
+      "id": "s0",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s1",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s2",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s3",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s4",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s5",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s6",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s7",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s8",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s9",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s10",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s11",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s12",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s13",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s14",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s15",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s16",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s17",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s18",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s19",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s20",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s21",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s22",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s23",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s24",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s25",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s26",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s27",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s28",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s29",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s30",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s31",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s32",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s33",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s34",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s35",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s36",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s37",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s38",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s39",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s40",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s41",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s42",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s43",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s44",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s45",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s46",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s47",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s48",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s49",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s50",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s51",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s52",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s53",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s54",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s55",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s56",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s57",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s58",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s59",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s60",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s61",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s62",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s63",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s64",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s65",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s66",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s67",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s68",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s69",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s70",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s71",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s72",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s73",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s74",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s75",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s76",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s77",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s78",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s79",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s80",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s81",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s82",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s83",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s84",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s85",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s86",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s87",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s88",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s89",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s90",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s91",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s92",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s93",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s94",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s95",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s96",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s97",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s98",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s99",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s100",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s101",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s102",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s103",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s104",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s105",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s106",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s107",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s108",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s109",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s110",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s111",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s112",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s113",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s114",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s115",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s116",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s117",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s118",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s119",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s120",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s121",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s122",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s123",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s124",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s125",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s126",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s127",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s128",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s129",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s130",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s131",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s132",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s133",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s134",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s135",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s136",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s137",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s138",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s139",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s140",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s141",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s142",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s143",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s144",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s145",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s146",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s147",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s148",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s149",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s150",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s151",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s152",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s153",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s154",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s155",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s156",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s157",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s158",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s159",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s160",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s161",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s162",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s163",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s164",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s165",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s166",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s167",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s168",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s169",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s170",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s171",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s172",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s173",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s174",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s175",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s176",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s177",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s178",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s179",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s180",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s181",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s182",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s183",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s184",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s185",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s186",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s187",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s188",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s189",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s190",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s191",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s192",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s193",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s194",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s195",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s196",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s197",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s198",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s199",
+      "do": "Wait.",
+      "by": "person"
+    },
+    {
+      "id": "s200",
+      "do": "Wait.",
+      "by": "person"
+    }
+  ]
+}

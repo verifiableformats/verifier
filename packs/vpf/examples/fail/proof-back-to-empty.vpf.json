@@ -1,0 +1,44 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A report in three parts, checked by the editor",
+  "steps": [
+    {
+      "id": "intro",
+      "do": "Write intro.md.",
+      "by": "person",
+      "person": "ana",
+      "after": []
+    },
+    {
+      "id": "numbers",
+      "do": "Write numbers.md.",
+      "by": "person",
+      "person": "bruno",
+      "after": []
+    },
+    {
+      "id": "ending",
+      "do": "Write ending.md.",
+      "by": "person",
+      "person": "carla",
+      "after": []
+    },
+    {
+      "id": "report",
+      "do": "Join the parts in report.md.",
+      "by": "algorithm",
+      "run": "cat intro.md numbers.md ending.md > report.md",
+      "after": [
+        "intro",
+        "numbers",
+        "ending"
+      ],
+      "proof": {
+        "by": "person",
+        "person": "editor",
+        "ask": "Is report.md right?",
+        "back_to": []
+      }
+    }
+  ]
+}

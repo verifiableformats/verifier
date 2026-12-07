@@ -1,0 +1,16 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A report",
+  "steps": [
+    {
+      "id": "report",
+      "do": "Write report.md.",
+      "by": "agent",
+      "proof": {
+        "by": "person",
+        "person": "{{boss}}",
+        "ask": "Is report.md ready?"
+      }
+    }
+  ]
+}

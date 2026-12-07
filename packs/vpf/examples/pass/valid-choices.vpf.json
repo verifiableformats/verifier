@@ -1,0 +1,49 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A new colleague hired",
+  "steps": [
+    {
+      "id": "role",
+      "do": "Describe the role.",
+      "by": "person"
+    },
+    {
+      "id": "kind",
+      "do": "Employee or contractor for: {{role}}",
+      "by": "person",
+      "person": "finance",
+      "choices": [
+        "employee",
+        "contractor"
+      ]
+    },
+    {
+      "id": "employee",
+      "do": "Write the employment contract for {{role}}.",
+      "by": "person",
+      "person": "dra-lucia",
+      "when": {
+        "kind": "employee"
+      },
+      "proof": {
+        "by": "person",
+        "person": "director",
+        "ask": "Can it be signed?"
+      }
+    },
+    {
+      "id": "contractor",
+      "do": "Fill the contractor agreement for {{role}}.",
+      "by": "algorithm",
+      "run": "fill-agreement contractor",
+      "when": {
+        "kind": "contractor"
+      }
+    },
+    {
+      "id": "start",
+      "do": "Welcome the new colleague.",
+      "by": "person"
+    }
+  ]
+}

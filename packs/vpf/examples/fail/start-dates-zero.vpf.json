@@ -1,0 +1,28 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "The monthly sales report, sent to the team",
+  "steps": [
+    {
+      "id": "numbers",
+      "do": "Export last month's sales to report/sales.csv.",
+      "by": "algorithm",
+      "run": "export-sales --month last --out report/sales.csv"
+    },
+    {
+      "id": "report",
+      "do": "Write report/report.md from report/sales.csv.",
+      "by": "agent",
+      "proof": {
+        "by": "agent",
+        "check": "Every number in the report is the same as in report/sales.csv."
+      }
+    }
+  ],
+  "start": {
+    "on": "schedule",
+    "dates": [
+      0
+    ],
+    "time": "08:00"
+  }
+}

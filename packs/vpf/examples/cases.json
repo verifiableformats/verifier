@@ -1,0 +1,1585 @@
+{
+  "description": "The conformance cases of VPF 1.1, copied from the vpf repository at the commit pack.json names. A valid plan has no problem; an invalid plan has exactly the listed problem codes.",
+  "cases": [
+    {
+      "file": "pass/valid-smallest.vpf.json",
+      "valid": true,
+      "note": "One step done by a person."
+    },
+    {
+      "file": "pass/valid-base.vpf.json",
+      "valid": true,
+      "note": "A command and an agent judged by another agent."
+    },
+    {
+      "file": "pass/valid-start-asked.vpf.json",
+      "valid": true,
+      "note": "An explicit start when asked."
+    },
+    {
+      "file": "pass/valid-start-schedule.vpf.json",
+      "valid": true,
+      "note": "A schedule on weekdays."
+    },
+    {
+      "file": "pass/valid-start-every.vpf.json",
+      "valid": true,
+      "note": "Every 15 minutes."
+    },
+    {
+      "file": "pass/valid-start-files.vpf.json",
+      "valid": true,
+      "note": "When files change."
+    },
+    {
+      "file": "pass/valid-start-request.vpf.json",
+      "valid": true,
+      "note": "When another program asks."
+    },
+    {
+      "file": "pass/valid-limits.vpf.json",
+      "valid": true,
+      "note": "Every limit at its edge."
+    },
+    {
+      "file": "pass/valid-limits-low.vpf.json",
+      "valid": true,
+      "note": "The lowest limits."
+    },
+    {
+      "file": "pass/valid-proof-list.vpf.json",
+      "valid": true,
+      "note": "Three proofs in order: needs, agent, person."
+    },
+    {
+      "file": "pass/valid-all-needs.vpf.json",
+      "valid": true,
+      "note": "Every kind of need."
+    },
+    {
+      "file": "pass/valid-on-fail.vpf.json",
+      "valid": true,
+      "note": "An agent behind a command, with a proof after it."
+    },
+    {
+      "file": "pass/valid-agent-fields.vpf.json",
+      "valid": true,
+      "note": "An agent step with a model and every kind of tool."
+    },
+    {
+      "file": "pass/valid-named-agents.vpf.json",
+      "valid": true,
+      "note": "A named agent judged by another named agent."
+    },
+    {
+      "file": "pass/valid-proof-names-its-step.vpf.json",
+      "valid": true,
+      "note": "A proof that names the answer of the step it proves."
+    },
+    {
+      "file": "pass/valid-plan-step.vpf.json",
+      "valid": true,
+      "note": "Another plan as a step."
+    },
+    {
+      "file": "pass/valid-references.vpf.json",
+      "valid": true,
+      "note": "References to asked and to earlier steps, with spaces in the braces."
+    },
+    {
+      "file": "pass/valid-person-proof-without-ask.vpf.json",
+      "valid": true,
+      "note": "A person proves without a question of its own."
+    },
+    {
+      "file": "pass/valid-ids.vpf.json",
+      "valid": true,
+      "note": "Ids at the edges: one character, 24 characters, digits and dashes."
+    },
+    {
+      "file": "fail/file-not-json.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "Not JSON."
+    },
+    {
+      "file": "fail/file-other-schema.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "Another $schema."
+    },
+    {
+      "file": "fail/file-first-draft-schema.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "The $schema of the first draft, before 1.1."
+    },
+    {
+      "file": "fail/file-no-schema.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "No $schema."
+    },
+    {
+      "file": "fail/file-unknown-field.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A field the format does not define, on the plan."
+    },
+    {
+      "file": "fail/file-unknown-step-field.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A mistyped field on a step."
+    },
+    {
+      "file": "fail/file-unknown-by.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A step done by someone the format does not know."
+    },
+    {
+      "file": "fail/file-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A wish that is not text."
+    },
+    {
+      "file": "fail/file-no-steps.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "No steps field."
+    },
+    {
+      "file": "fail/file-unknown-day.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A day that is not a day."
+    },
+    {
+      "file": "fail/file-start-missing-field.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A schedule without its time."
+    },
+    {
+      "file": "fail/file-unknown-need.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A need the format does not know."
+    },
+    {
+      "file": "fail/file-unknown-tool.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A kind of tool the format does not know."
+    },
+    {
+      "file": "fail/file-on-fail-other.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "Someone behind a command who is not an agent."
+    },
+    {
+      "file": "fail/file-negative-count.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A negative number where a count is asked."
+    },
+    {
+      "file": "fail/plan-wish-blank.vpf.json",
+      "valid": false,
+      "problems": [
+        "plan.wish"
+      ],
+      "note": "A blank wish."
+    },
+    {
+      "file": "fail/plan-steps-none.vpf.json",
+      "valid": false,
+      "problems": [
+        "plan.steps"
+      ],
+      "note": "No step."
+    },
+    {
+      "file": "fail/plan-steps-too-many.vpf.json",
+      "valid": false,
+      "problems": [
+        "plan.steps"
+      ],
+      "note": "201 steps."
+    },
+    {
+      "file": "fail/start-days-none.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.days"
+      ],
+      "note": "A schedule with no day."
+    },
+    {
+      "file": "fail/start-time-hour.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.time"
+      ],
+      "note": "A time past 23:59."
+    },
+    {
+      "file": "fail/start-time-shape.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.time"
+      ],
+      "note": "A time not written HH:MM."
+    },
+    {
+      "file": "fail/start-minutes-zero.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.minutes"
+      ],
+      "note": "Every 0 minutes."
+    },
+    {
+      "file": "fail/start-paths-none.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.paths"
+      ],
+      "note": "A start on files with no path."
+    },
+    {
+      "file": "fail/start-paths-blank.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.paths"
+      ],
+      "note": "A start on files with only a blank path."
+    },
+    {
+      "file": "fail/limits-repeats-zero.vpf.json",
+      "valid": false,
+      "problems": [
+        "limits.repeats"
+      ],
+      "note": "Repeats of 0."
+    },
+    {
+      "file": "fail/limits-repeats-high.vpf.json",
+      "valid": false,
+      "problems": [
+        "limits.repeats"
+      ],
+      "note": "Repeats of 101."
+    },
+    {
+      "file": "fail/limits-cost-zero.vpf.json",
+      "valid": false,
+      "problems": [
+        "limits.cost"
+      ],
+      "note": "A cost of 0."
+    },
+    {
+      "file": "fail/limits-month-negative.vpf.json",
+      "valid": false,
+      "problems": [
+        "limits.month"
+      ],
+      "note": "A month below 0."
+    },
+    {
+      "file": "fail/step-id-capital.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.id"
+      ],
+      "note": "An id with a capital letter."
+    },
+    {
+      "file": "fail/step-id-long.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.id"
+      ],
+      "note": "An id of 25 characters."
+    },
+    {
+      "file": "fail/step-id-underscore.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.id"
+      ],
+      "note": "An id with an underscore."
+    },
+    {
+      "file": "fail/step-id-empty.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.id"
+      ],
+      "note": "An empty id."
+    },
+    {
+      "file": "fail/step-id-asked.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.id"
+      ],
+      "note": "A step called asked."
+    },
+    {
+      "file": "fail/step-duplicate.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.duplicate"
+      ],
+      "note": "Two steps called report."
+    },
+    {
+      "file": "fail/step-do-blank.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.do"
+      ],
+      "note": "A step that does not say what to do."
+    },
+    {
+      "file": "fail/step-run-missing.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.run"
+      ],
+      "note": "An algorithm with no command."
+    },
+    {
+      "file": "fail/step-run-stray.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.run"
+      ],
+      "note": "An agent's step with a command."
+    },
+    {
+      "file": "fail/step-plan-missing.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.plan"
+      ],
+      "note": "A plan step that names no plan."
+    },
+    {
+      "file": "fail/step-plan-stray.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.plan"
+      ],
+      "note": "A person's step that names a plan."
+    },
+    {
+      "file": "fail/step-agent-stray.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.agent"
+      ],
+      "note": "A command that chooses a model."
+    },
+    {
+      "file": "fail/step-tools-stray.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.agent"
+      ],
+      "note": "A person's step that is given tools."
+    },
+    {
+      "file": "fail/step-on-fail-stray.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.on_fail"
+      ],
+      "note": "An agent's step with an agent behind it."
+    },
+    {
+      "file": "fail/proof-missing.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.missing"
+      ],
+      "note": "An agent's step with no proof."
+    },
+    {
+      "file": "fail/proof-missing-empty-list.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.missing"
+      ],
+      "note": "An agent's step with an empty list of proofs."
+    },
+    {
+      "file": "fail/proof-count.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.count"
+      ],
+      "note": "Nine proofs."
+    },
+    {
+      "file": "fail/proof-algorithm-neither.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.algorithm"
+      ],
+      "note": "A proof by an algorithm with neither a command nor needs."
+    },
+    {
+      "file": "fail/proof-algorithm-both.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.algorithm"
+      ],
+      "note": "A proof by an algorithm with a command and needs."
+    },
+    {
+      "file": "fail/proof-algorithm-empty-needs.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.algorithm"
+      ],
+      "note": "A proof by an algorithm with an empty list of needs."
+    },
+    {
+      "file": "fail/proof-agent-no-check.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.agent"
+      ],
+      "note": "A proof by an agent that does not say what to look for."
+    },
+    {
+      "file": "fail/proof-same-agent.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.same_agent"
+      ],
+      "note": "The writer judges its own report."
+    },
+    {
+      "file": "fail/proof-fields.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.fields"
+      ],
+      "note": "A proof by a person with a command."
+    },
+    {
+      "file": "fail/proof-fields-agent-ask.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.fields"
+      ],
+      "note": "A proof by an agent with a question for the person."
+    },
+    {
+      "file": "fail/need-path-blank.vpf.json",
+      "valid": false,
+      "problems": [
+        "need.path"
+      ],
+      "note": "A need with a blank path."
+    },
+    {
+      "file": "fail/need-path-absolute.vpf.json",
+      "valid": false,
+      "problems": [
+        "need.path"
+      ],
+      "note": "A need with a path from the root."
+    },
+    {
+      "file": "fail/need-path-drive.vpf.json",
+      "valid": false,
+      "problems": [
+        "need.path"
+      ],
+      "note": "A need with a drive."
+    },
+    {
+      "file": "fail/need-path-parent.vpf.json",
+      "valid": false,
+      "problems": [
+        "need.path"
+      ],
+      "note": "A need that climbs out of the folder."
+    },
+    {
+      "file": "fail/need-at-least-zero.vpf.json",
+      "valid": false,
+      "problems": [
+        "need.at_least"
+      ],
+      "note": "A need of at least 0 files."
+    },
+    {
+      "file": "fail/need-files-blank.vpf.json",
+      "valid": false,
+      "problems": [
+        "need.files"
+      ],
+      "note": "A need of names that does not say which files."
+    },
+    {
+      "file": "fail/need-headings-none.vpf.json",
+      "valid": false,
+      "problems": [
+        "need.headings"
+      ],
+      "note": "A need of headings with none."
+    },
+    {
+      "file": "fail/need-headings-blank.vpf.json",
+      "valid": false,
+      "problems": [
+        "need.headings"
+      ],
+      "note": "A need of headings with a blank one."
+    },
+    {
+      "file": "fail/reference-unknown.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.unknown"
+      ],
+      "note": "A text that names a step that is not there."
+    },
+    {
+      "file": "fail/reference-unknown-in-need.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.unknown"
+      ],
+      "note": "A need path that names a step that is not there."
+    },
+    {
+      "file": "fail/reference-not-before.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.not_before"
+      ],
+      "note": "A text that names a later step."
+    },
+    {
+      "file": "fail/reference-self.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.not_before"
+      ],
+      "note": "A step whose work names its own answer."
+    },
+    {
+      "file": "fail/reference-later-in-proof.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.not_before"
+      ],
+      "note": "A proof that names a later step."
+    },
+    {
+      "file": "fail/several-problems.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.id",
+        "proof.missing",
+        "step.do",
+        "step.run",
+        "proof.agent"
+      ],
+      "note": "Several problems in one plan are all told."
+    },
+    {
+      "file": "pass/valid-person-named.vpf.json",
+      "valid": true,
+      "note": "A step done by a named person, proven by a command."
+    },
+    {
+      "file": "pass/valid-person-group.vpf.json",
+      "valid": true,
+      "note": "A step a group of people delivers together."
+    },
+    {
+      "file": "pass/valid-proof-on-person.vpf.json",
+      "valid": true,
+      "note": "A person's step may carry a proof."
+    },
+    {
+      "file": "pass/valid-proof-on-plan.vpf.json",
+      "valid": true,
+      "note": "A plan step may carry a proof."
+    },
+    {
+      "file": "pass/valid-proof-person-named.vpf.json",
+      "valid": true,
+      "note": "A proof given by a named person."
+    },
+    {
+      "file": "fail/step-person-stray.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.person"
+      ],
+      "note": "An agent's step that names a person."
+    },
+    {
+      "file": "fail/step-person-blank.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.person"
+      ],
+      "note": "A person named by a blank text."
+    },
+    {
+      "file": "fail/step-person-empty.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.person"
+      ],
+      "note": "An empty group of people."
+    },
+    {
+      "file": "fail/step-person-twice.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.person"
+      ],
+      "note": "A group that names the same person twice."
+    },
+    {
+      "file": "fail/file-person-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A person named by a number."
+    },
+    {
+      "file": "fail/proof-person-blank.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.person"
+      ],
+      "note": "A proof by a person named by a blank text."
+    },
+    {
+      "file": "fail/proof-fields-person-on-agent.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.fields"
+      ],
+      "note": "A proof by an agent that names a person."
+    },
+    {
+      "file": "pass/valid-after.vpf.json",
+      "valid": true,
+      "note": "Three steps at the same time, and one that waits for two of them."
+    },
+    {
+      "file": "pass/valid-after-none.vpf.json",
+      "valid": true,
+      "note": "A later step that starts when the run starts."
+    },
+    {
+      "file": "pass/valid-reference-waited.vpf.json",
+      "valid": true,
+      "note": "A text names a step it waits for through another."
+    },
+    {
+      "file": "fail/step-after-unknown.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.after"
+      ],
+      "note": "A step that waits for a step that is not there."
+    },
+    {
+      "file": "fail/step-after-later.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.after"
+      ],
+      "note": "A step that waits for a later one."
+    },
+    {
+      "file": "fail/step-after-self.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.after"
+      ],
+      "note": "A step that waits for itself."
+    },
+    {
+      "file": "fail/step-after-twice.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.after"
+      ],
+      "note": "A step that names the same step twice."
+    },
+    {
+      "file": "fail/file-after-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "Waiting for a text instead of a list."
+    },
+    {
+      "file": "fail/reference-not-waited.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.not_waited"
+      ],
+      "note": "A text names an earlier step that runs at the same time."
+    },
+    {
+      "file": "fail/reference-not-waited-in-proof.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.not_waited"
+      ],
+      "note": "A proof names an earlier step its step does not wait for."
+    },
+    {
+      "file": "pass/valid-deadline.vpf.json",
+      "valid": true,
+      "note": "Deadlines as durations and as a date with its offset."
+    },
+    {
+      "file": "pass/valid-limits-deadline-date.vpf.json",
+      "valid": true,
+      "note": "A run that must end by a date."
+    },
+    {
+      "file": "fail/step-deadline-words.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.deadline"
+      ],
+      "note": "A deadline in words."
+    },
+    {
+      "file": "fail/step-deadline-zero.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.deadline"
+      ],
+      "note": "A deadline of no time."
+    },
+    {
+      "file": "fail/step-deadline-months.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.deadline"
+      ],
+      "note": "A deadline in months, whose length varies."
+    },
+    {
+      "file": "fail/step-deadline-no-offset.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.deadline"
+      ],
+      "note": "A date with no offset from UTC."
+    },
+    {
+      "file": "fail/step-deadline-no-day.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.deadline"
+      ],
+      "note": "A date that does not exist."
+    },
+    {
+      "file": "pass/valid-not-before.vpf.json",
+      "valid": true,
+      "note": "Steps that may start only after a wait or from a date."
+    },
+    {
+      "file": "pass/valid-not-before-first.vpf.json",
+      "valid": true,
+      "note": "A wait counted from the start of the run."
+    },
+    {
+      "file": "fail/step-not-before-words.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.not_before"
+      ],
+      "note": "A start in words."
+    },
+    {
+      "file": "fail/step-not-before-zero.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.not_before"
+      ],
+      "note": "A wait of no time."
+    },
+    {
+      "file": "fail/step-not-before-months.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.not_before"
+      ],
+      "note": "A wait in months, whose length varies."
+    },
+    {
+      "file": "fail/step-not-before-no-offset.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.not_before"
+      ],
+      "note": "A date with no offset from UTC."
+    },
+    {
+      "file": "fail/step-not-before-after-deadline.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.not_before"
+      ],
+      "note": "A step that may start only after the date it must be done by."
+    },
+    {
+      "file": "fail/limits-deadline-words.vpf.json",
+      "valid": false,
+      "problems": [
+        "limits.deadline"
+      ],
+      "note": "A run deadline in words."
+    },
+    {
+      "file": "fail/file-deadline-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A deadline given as a number."
+    },
+    {
+      "file": "fail/file-not-before-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A start that is not a text."
+    },
+    {
+      "file": "fail/file-limits-minutes.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "Minutes are no longer a limit: a run's limit is its deadline."
+    },
+    {
+      "file": "pass/valid-choices.vpf.json",
+      "valid": true,
+      "note": "A question with options, and the steps for each answer."
+    },
+    {
+      "file": "pass/valid-choices-path.vpf.json",
+      "valid": true,
+      "note": "Two steps on the same path."
+    },
+    {
+      "file": "fail/step-choices-one.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.choices"
+      ],
+      "note": "A question with one option."
+    },
+    {
+      "file": "fail/step-choices-blank.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.choices"
+      ],
+      "note": "A blank option."
+    },
+    {
+      "file": "fail/step-choices-twice.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.choices"
+      ],
+      "note": "The same option twice."
+    },
+    {
+      "file": "fail/step-when-no-choices.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.when"
+      ],
+      "note": "A step that waits for an answer from a step with no options."
+    },
+    {
+      "file": "fail/step-when-not-a-choice.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.when"
+      ],
+      "note": "A step for an answer that is not an option."
+    },
+    {
+      "file": "fail/step-when-not-waited.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.when"
+      ],
+      "note": "A step for an answer it does not wait for."
+    },
+    {
+      "file": "fail/step-when-two.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.when"
+      ],
+      "note": "A step for two answers at once."
+    },
+    {
+      "file": "fail/step-when-none.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.when"
+      ],
+      "note": "A step for no answer."
+    },
+    {
+      "file": "fail/file-when-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "An answer given as a number."
+    },
+    {
+      "file": "pass/valid-for-each.vpf.json",
+      "valid": true,
+      "note": "A step done once for each item of an earlier answer, proven each time."
+    },
+    {
+      "file": "pass/valid-for-each-plan.vpf.json",
+      "valid": true,
+      "note": "Another plan run once for each item."
+    },
+    {
+      "file": "pass/valid-reference-field.vpf.json",
+      "valid": true,
+      "note": "A text names a field of an earlier answer."
+    },
+    {
+      "file": "fail/step-for-each-unknown.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.for_each"
+      ],
+      "note": "Repeating over a step that is not there."
+    },
+    {
+      "file": "fail/step-for-each-self.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.for_each"
+      ],
+      "note": "Repeating over its own answer."
+    },
+    {
+      "file": "fail/step-for-each-not-waited.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.for_each"
+      ],
+      "note": "Repeating over a step it does not wait for."
+    },
+    {
+      "file": "fail/step-id-item.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.id"
+      ],
+      "note": "A step called item."
+    },
+    {
+      "file": "fail/reference-item.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.item"
+      ],
+      "note": "A text names the item in a step that does not repeat."
+    },
+    {
+      "file": "fail/reference-field-unknown.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.unknown"
+      ],
+      "note": "A text names a field of a step that is not there."
+    },
+    {
+      "file": "pass/valid-start-dates.vpf.json",
+      "valid": true,
+      "note": "A schedule on the first day of each month."
+    },
+    {
+      "file": "pass/valid-start-days-and-dates.vpf.json",
+      "valid": true,
+      "note": "A schedule on Mondays and on the 15th and the last day of each month."
+    },
+    {
+      "file": "fail/start-days-and-dates-none.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.days"
+      ],
+      "note": "A schedule with neither days of the week nor of the month."
+    },
+    {
+      "file": "fail/start-dates-none.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.days"
+      ],
+      "note": "A schedule with an empty list of days of the month."
+    },
+    {
+      "file": "fail/start-dates-zero.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.dates"
+      ],
+      "note": "A day of the month 0."
+    },
+    {
+      "file": "fail/start-dates-high.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.dates"
+      ],
+      "note": "A day of the month 32."
+    },
+    {
+      "file": "fail/start-dates-twice.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.dates"
+      ],
+      "note": "The same day of the month twice."
+    },
+    {
+      "file": "fail/file-start-dates-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A day of the month written as text."
+    },
+    {
+      "file": "pass/valid-person-item.vpf.json",
+      "valid": true,
+      "note": "Each person of a list answers their own step."
+    },
+    {
+      "file": "pass/valid-who-references.vpf.json",
+      "valid": true,
+      "note": "The agent, the judge and the reviewer of each item come from the item."
+    },
+    {
+      "file": "pass/valid-person-from-answer.vpf.json",
+      "valid": true,
+      "note": "A step goes to the person an earlier step named."
+    },
+    {
+      "file": "fail/reference-item-in-person.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.item"
+      ],
+      "note": "A step that does not repeat gives itself to the item."
+    },
+    {
+      "file": "fail/reference-unknown-in-person.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.unknown"
+      ],
+      "note": "A step goes to the answer of a step that is not there."
+    },
+    {
+      "file": "fail/reference-not-waited-in-person.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.not_waited"
+      ],
+      "note": "A step goes to the answer of a step it does not wait for."
+    },
+    {
+      "file": "fail/reference-not-before-in-agent.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.not_before"
+      ],
+      "note": "An agent named by a later step."
+    },
+    {
+      "file": "fail/reference-unknown-in-proof-person.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.unknown"
+      ],
+      "note": "A proof given by the answer of a step that is not there."
+    },
+    {
+      "file": "fail/proof-same-agent-reference.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.same_agent"
+      ],
+      "note": "The same reference names the agent that works and the one that judges."
+    },
+    {
+      "file": "pass/valid-back-to.vpf.json",
+      "valid": true,
+      "note": "A refused report goes back to the part the editor chooses."
+    },
+    {
+      "file": "pass/valid-back-to-through.vpf.json",
+      "valid": true,
+      "note": "A test sends the work back to a step its step waits for through another."
+    },
+    {
+      "file": "pass/valid-back-to-agent.vpf.json",
+      "valid": true,
+      "note": "An agent that judges may send the work back to an earlier step."
+    },
+    {
+      "file": "fail/proof-back-to-not-waited.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.back_to"
+      ],
+      "note": "Work sent back to an earlier step its step does not wait for."
+    },
+    {
+      "file": "fail/proof-back-to-later.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.back_to"
+      ],
+      "note": "Work sent back to a later step."
+    },
+    {
+      "file": "fail/proof-back-to-self.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.back_to"
+      ],
+      "note": "Work sent back to its own step."
+    },
+    {
+      "file": "fail/proof-back-to-unknown.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.back_to"
+      ],
+      "note": "Work sent back to a step that is not there."
+    },
+    {
+      "file": "fail/proof-back-to-empty.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.back_to"
+      ],
+      "note": "Work sent back to no step."
+    },
+    {
+      "file": "fail/proof-back-to-twice.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.back_to"
+      ],
+      "note": "Work sent back to the same step twice."
+    },
+    {
+      "file": "fail/proof-back-to-for-each.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.back_to"
+      ],
+      "note": "Work sent back from a step done for each item."
+    },
+    {
+      "file": "fail/file-back-to-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "Work sent back to a text, not a list."
+    },
+    {
+      "file": "fail/file-back-to-on-step.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "back_to on a step, not on a proof."
+    },
+    {
+      "file": "pass/valid-plan-asked.vpf.json",
+      "valid": true,
+      "note": "A plan's step says what it asks the plan it names."
+    },
+    {
+      "file": "fail/step-plan-asked-stray.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.plan"
+      ],
+      "note": "A step done by an agent says what it asks a plan."
+    },
+    {
+      "file": "fail/step-plan-asked-blank.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.plan"
+      ],
+      "note": "A plan's step asks the plan a blank text."
+    },
+    {
+      "file": "fail/reference-asked-unknown.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.unknown"
+      ],
+      "note": "What a plan's step asks names a step that is not there."
+    },
+    {
+      "file": "fail/reference-asked-later.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.not_before"
+      ],
+      "note": "What a plan's step asks names a later step."
+    },
+    {
+      "file": "fail/file-plan-asked-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "What a plan's step asks is a list, not a text."
+    },
+    {
+      "file": "pass/valid-proof-tools.vpf.json",
+      "valid": true,
+      "note": "The agent that proves may read the folder and the web."
+    },
+    {
+      "file": "fail/proof-tools-write.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.tools"
+      ],
+      "note": "The agent that proves may write."
+    },
+    {
+      "file": "fail/proof-tools-commands.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.tools"
+      ],
+      "note": "The agent that proves may run commands."
+    },
+    {
+      "file": "fail/proof-fields-tools.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.fields"
+      ],
+      "note": "A person's proof gives tools."
+    },
+    {
+      "file": "fail/file-proof-tools-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A proof's tools are a text, not a list."
+    },
+    {
+      "file": "fail/file-proof-tools-unknown.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A proof's tools name a kind that is not there."
+    },
+    {
+      "file": "pass/valid-start-from-until.vpf.json",
+      "valid": true,
+      "note": "A schedule that starts runs only from one date until another."
+    },
+    {
+      "file": "pass/valid-start-every-from.vpf.json",
+      "valid": true,
+      "note": "Runs every 15 minutes from a date on, with no end."
+    },
+    {
+      "file": "pass/valid-start-asked-until.vpf.json",
+      "valid": true,
+      "note": "A plan that may be asked for until a date."
+    },
+    {
+      "file": "fail/start-from-date-only.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.from"
+      ],
+      "note": "From written as a date without a time and offset."
+    },
+    {
+      "file": "fail/start-from-duration.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.from"
+      ],
+      "note": "From written as a duration."
+    },
+    {
+      "file": "fail/start-from-no-such-day.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.from"
+      ],
+      "note": "From on a day that does not exist."
+    },
+    {
+      "file": "fail/start-until-shape.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.until"
+      ],
+      "note": "Until written in words."
+    },
+    {
+      "file": "fail/start-until-before-from.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.until"
+      ],
+      "note": "Until comes before from."
+    },
+    {
+      "file": "fail/start-until-same-as-from.vpf.json",
+      "valid": false,
+      "problems": [
+        "start.until"
+      ],
+      "note": "Until is the same moment as from, in another offset."
+    },
+    {
+      "file": "fail/file-start-from-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "From written as a number."
+    },
+    {
+      "file": "pass/valid-one-by-one.vpf.json",
+      "valid": true,
+      "note": "Another plan run for each item, one item after the other."
+    },
+    {
+      "file": "fail/step-one-by-one-without-for-each.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.one_by_one"
+      ],
+      "note": "One by one on a step that is not done for each item."
+    },
+    {
+      "file": "fail/file-step-one-by-one-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "One by one written as a text."
+    },
+    {
+      "file": "pass/valid-plan-asked-object.vpf.json",
+      "valid": true,
+      "note": "A plan's step asks the plan it names two fields."
+    },
+    {
+      "file": "fail/step-plan-asked-object-empty.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.plan"
+      ],
+      "note": "A plan's step asks the plan an object with no field."
+    },
+    {
+      "file": "fail/step-plan-asked-object-blank-name.vpf.json",
+      "valid": false,
+      "problems": [
+        "step.plan"
+      ],
+      "note": "A plan's step asks the plan a field with a blank name."
+    },
+    {
+      "file": "fail/reference-asked-object-unknown.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.unknown"
+      ],
+      "note": "A field of what a plan's step asks names a step that is not there."
+    },
+    {
+      "file": "pass/valid-reference-asked-field.vpf.json",
+      "valid": true,
+      "note": "A plan run by another names fields of what it was asked."
+    },
+    {
+      "file": "pass/valid-plan-asked-object-values.vpf.json",
+      "valid": true,
+      "note": "A plan's step asks the plan numbers, a yes, lists, an object and nothing beside texts."
+    },
+    {
+      "file": "fail/reference-asked-object-deep-unknown.vpf.json",
+      "valid": false,
+      "problems": [
+        "reference.unknown"
+      ],
+      "note": "A text deep inside what a plan's step asks names a step that is not there."
+    },
+    {
+      "file": "pass/valid-proof-when.vpf.json",
+      "valid": true,
+      "note": "A proof asked only on one path of a choice."
+    },
+    {
+      "file": "fail/proof-when-not-a-choice.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.when"
+      ],
+      "note": "A proof for an answer that is not one of the choices."
+    },
+    {
+      "file": "fail/proof-when-two.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.when"
+      ],
+      "note": "A proof for the answers of two steps."
+    },
+    {
+      "file": "fail/proof-when-none.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.when"
+      ],
+      "note": "A proof for no answer."
+    },
+    {
+      "file": "fail/proof-when-not-waited.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.when"
+      ],
+      "note": "A proof for an answer its step does not wait for."
+    },
+    {
+      "file": "fail/proof-when-no-choices.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.when"
+      ],
+      "note": "A proof for an answer of a step with no options."
+    },
+    {
+      "file": "pass/valid-proof-when-own-step.vpf.json",
+      "valid": true,
+      "note": "A proof asked only for one answer of its own step."
+    },
+    {
+      "file": "fail/file-proof-when-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "A proof's answer given as a text."
+    },
+    {
+      "file": "pass/valid-step-irreversible.vpf.json",
+      "valid": true,
+      "note": "A step that cannot be undone."
+    },
+    {
+      "file": "fail/file-step-irreversible-wrong-type.vpf.json",
+      "valid": false,
+      "problems": [
+        "file.invalid"
+      ],
+      "note": "Irreversible written as a text."
+    },
+    {
+      "file": "fail/proof-back-to-irreversible.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.back_to"
+      ],
+      "note": "A refusal that sends the work back to a step that cannot be undone."
+    },
+    {
+      "file": "fail/proof-missing-only-when.vpf.json",
+      "valid": false,
+      "problems": [
+        "proof.missing"
+      ],
+      "note": "An agent's step proven only on one path of a choice."
+    }
+  ]
+}

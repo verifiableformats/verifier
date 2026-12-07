@@ -1,0 +1,19 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A first visit to the site",
+  "steps": [
+    {
+      "id": "visit",
+      "do": "Visit the site with the client.",
+      "by": "person",
+      "not_before": "2027-03-10T08:00-03:00"
+    },
+    {
+      "id": "notes",
+      "do": "Write what the client asked in visit.md.",
+      "by": "person",
+      "after": [],
+      "not_before": "PT2H"
+    }
+  ]
+}

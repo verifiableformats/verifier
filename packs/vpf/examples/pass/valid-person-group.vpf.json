@@ -1,0 +1,15 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "The taxes of the company in order",
+  "steps": [
+    {
+      "id": "regime",
+      "do": "Choose the tax regime and register with the city.",
+      "by": "person",
+      "person": [
+        "carlos",
+        "marta"
+      ]
+    }
+  ]
+}

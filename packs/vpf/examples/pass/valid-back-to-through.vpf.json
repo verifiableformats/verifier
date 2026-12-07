@@ -1,0 +1,32 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A machine that passes its test",
+  "steps": [
+    {
+      "id": "frame",
+      "do": "Build the frame.",
+      "by": "person",
+      "person": "frame-team"
+    },
+    {
+      "id": "wiring",
+      "do": "Wire the machine.",
+      "by": "person",
+      "person": "electric-team"
+    },
+    {
+      "id": "assembly",
+      "do": "Join frame and wiring.",
+      "by": "person",
+      "person": "assembly-team",
+      "proof": {
+        "by": "algorithm",
+        "run": "filler-test --cycles 100",
+        "back_to": [
+          "frame",
+          "wiring"
+        ]
+      }
+    }
+  ]
+}

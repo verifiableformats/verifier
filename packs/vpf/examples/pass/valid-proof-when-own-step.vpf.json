@@ -1,0 +1,42 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "The piece built and tested where it runs",
+  "steps": [
+    {
+      "id": "design",
+      "do": "Write the design, then answer mac or cloud.",
+      "by": "agent",
+      "choices": [
+        "mac",
+        "cloud"
+      ],
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "files",
+              "path": "design.md"
+            }
+          ]
+        },
+        {
+          "by": "person",
+          "ask": "Is the Mac design right?",
+          "when": {
+            "design": "mac"
+          }
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "do": "Build it from design.md.",
+      "by": "agent",
+      "proof": {
+        "by": "algorithm",
+        "run": "make test"
+      }
+    }
+  ]
+}

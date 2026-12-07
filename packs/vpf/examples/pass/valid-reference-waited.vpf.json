@@ -1,0 +1,33 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "The new site live",
+  "steps": [
+    {
+      "id": "brief",
+      "do": "Write the brief.",
+      "by": "person"
+    },
+    {
+      "id": "legal",
+      "do": "Write the terms.",
+      "by": "person",
+      "after": []
+    },
+    {
+      "id": "site",
+      "do": "Build the pages from {{brief}}.",
+      "by": "person",
+      "after": [
+        "brief"
+      ]
+    },
+    {
+      "id": "launch",
+      "do": "Launch {{site}} as {{brief}} says.",
+      "by": "person",
+      "after": [
+        "site"
+      ]
+    }
+  ]
+}

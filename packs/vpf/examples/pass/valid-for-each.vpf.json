@@ -1,0 +1,27 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "Every help page in Spanish",
+  "steps": [
+    {
+      "id": "pages",
+      "do": "List the help pages, one per line.",
+      "by": "algorithm",
+      "run": "ls help/en"
+    },
+    {
+      "id": "translate",
+      "do": "Translate help/en/{{item}} to help/es/{{item}}.",
+      "by": "agent",
+      "for_each": "pages",
+      "proof": {
+        "by": "algorithm",
+        "needs": [
+          {
+            "need": "files",
+            "path": "help/es/{{item}}"
+          }
+        ]
+      }
+    }
+  ]
+}

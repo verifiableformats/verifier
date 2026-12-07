@@ -1,0 +1,11 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "Say hello",
+  "steps": [
+    {
+      "id": "item",
+      "do": "Say hello.",
+      "by": "person"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "The office ready",
+  "steps": [
+    {
+      "id": "desks",
+      "do": "Order the desks.",
+      "by": "person"
+    },
+    {
+      "id": "chairs",
+      "do": "Order chairs that match {{desks}}.",
+      "by": "person",
+      "after": []
+    }
+  ]
+}

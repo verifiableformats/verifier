@@ -1,0 +1,12 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A signed contract",
+  "steps": [
+    {
+      "id": "sign",
+      "do": "Sign contract.pdf.",
+      "by": "person",
+      "person": "{{signer}}"
+    }
+  ]
+}

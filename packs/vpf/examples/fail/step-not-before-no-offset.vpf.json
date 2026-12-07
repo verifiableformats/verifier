@@ -1,0 +1,17 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A wall on the second floor",
+  "steps": [
+    {
+      "id": "slab",
+      "do": "Pour the slab.",
+      "by": "person"
+    },
+    {
+      "id": "walls",
+      "do": "Raise the walls.",
+      "by": "person",
+      "not_before": "2027-03-10T08:00"
+    }
+  ]
+}

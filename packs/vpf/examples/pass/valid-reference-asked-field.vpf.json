@@ -1,0 +1,15 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "One round of work, built and pushed",
+  "steps": [
+    {
+      "id": "build",
+      "do": "Build {{asked.round}} on the branch {{asked.branch}}.",
+      "by": "agent",
+      "proof": {
+        "by": "algorithm",
+        "run": "git diff --quiet {{asked.branch}} -- || make test"
+      }
+    }
+  ]
+}

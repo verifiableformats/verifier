@@ -1,0 +1,11 @@
+{
+  "$schema": "vpf/1",
+  "wish": "A report",
+  "steps": [
+    {
+      "id": "report",
+      "do": "Write the report.",
+      "by": "person"
+    }
+  ]
+}

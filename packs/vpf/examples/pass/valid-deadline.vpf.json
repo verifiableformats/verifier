@@ -1,0 +1,39 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A new colleague hired",
+  "limits": {
+    "deadline": "P90D"
+  },
+  "steps": [
+    {
+      "id": "post",
+      "do": "Post the job.",
+      "by": "person",
+      "deadline": "PT48H"
+    },
+    {
+      "id": "apply",
+      "do": "Collect the applications.",
+      "by": "person",
+      "deadline": "P7D"
+    },
+    {
+      "id": "interview",
+      "do": "Interview the best three.",
+      "by": "person",
+      "deadline": "P2W"
+    },
+    {
+      "id": "offer",
+      "do": "Send the offer.",
+      "by": "person",
+      "deadline": "2027-01-15T18:00:00-03:00"
+    },
+    {
+      "id": "sign",
+      "do": "Sign the contract.",
+      "by": "person",
+      "deadline": "2027-01-31T12:00Z"
+    }
+  ]
+}
