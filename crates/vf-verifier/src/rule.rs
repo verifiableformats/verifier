@@ -225,8 +225,8 @@ mod tests {
         let root = json!({"steps": [10, 20], "a/b": {"c~d": true}});
         assert_eq!(pointers("/steps/1", &root), ["/steps/1"]);
         assert_eq!(pointers("/a~1b/c~0d", &root), ["/a~1b/c~0d"]);
-        assert!(pointers("/steps/2", &root).is_empty());
-        assert!(pointers("/missing/*", &root).is_empty());
+        assert_eq!(pointers("/steps/2", &root), Vec::<String>::new());
+        assert_eq!(pointers("/missing/*", &root), Vec::<String>::new());
     }
 
     #[test]
