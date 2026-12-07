@@ -1,0 +1,18 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "Everyone invited says whether they come",
+  "steps": [
+    {
+      "id": "team",
+      "do": "List the people invited, one per line.",
+      "by": "algorithm",
+      "run": "cat team.txt"
+    },
+    {
+      "id": "confirm",
+      "do": "Will you come?",
+      "by": "person",
+      "person": "{{item}}"
+    }
+  ]
+}

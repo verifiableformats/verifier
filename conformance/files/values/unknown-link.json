@@ -1,0 +1,10 @@
+{
+  "pages": [
+    {
+      "id": "home",
+      "links": [
+        "cart"
+      ]
+    }
+  ]
+}

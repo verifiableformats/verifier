@@ -1,0 +1,25 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "The release pushed and announced",
+  "steps": [
+    {
+      "id": "push",
+      "do": "Push the tag.",
+      "by": "algorithm",
+      "run": "git push origin v1.0.0",
+      "irreversible": true
+    },
+    {
+      "id": "announce",
+      "do": "Write the announcement in ANNOUNCE.md.",
+      "by": "agent",
+      "proof": {
+        "by": "person",
+        "ask": "Is the release right?",
+        "back_to": [
+          "push"
+        ]
+      }
+    }
+  ]
+}

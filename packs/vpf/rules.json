@@ -1,0 +1,416 @@
+[
+  {
+    "id": "plan.wish",
+    "strength": "craft",
+    "target": "",
+    "phase": "plan",
+    "check": "self.wish.trim() != ''",
+    "says": "The plan does not say what the person wishes.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "plan.steps",
+    "strength": "craft",
+    "target": "",
+    "phase": "plan",
+    "check": "self.steps.size() >= 1 && self.steps.size() <= 200",
+    "says": "The plan has no step, or more than 200.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "start.days",
+    "strength": "craft",
+    "target": "/start",
+    "phase": "plan",
+    "check": "self.on != 'schedule' || (has(self.days) ? self.days.size() : 0) + (has(self.dates) ? self.dates.size() : 0) > 0",
+    "says": "A schedule names no day of the week and no day of the month.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "start.dates",
+    "strength": "craft",
+    "target": "/start",
+    "phase": "plan",
+    "check": "self.on != 'schedule' || !has(self.dates) || (self.dates.all(d, d >= 1 && d <= 31) && self.dates.distinct().size() == self.dates.size())",
+    "says": "A day of the month is not 1 to 31, or is named twice.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "start.time",
+    "strength": "craft",
+    "target": "/start",
+    "phase": "plan",
+    "check": "self.on != 'schedule' || self.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')",
+    "says": "A schedule's time is not HH:MM from 00:00 to 23:59.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "start.minutes",
+    "strength": "craft",
+    "target": "/start",
+    "phase": "plan",
+    "check": "self.on != 'every' || self.minutes != 0",
+    "says": "A run every so many minutes is set to 0.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "start.paths",
+    "strength": "craft",
+    "target": "/start",
+    "phase": "plan",
+    "check": "self.on != 'files' || self.paths.exists(p, p.trim() != '')",
+    "says": "A start on files names no path.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "start.from",
+    "strength": "craft",
+    "target": "/start",
+    "phase": "plan",
+    "check": "!has(self.from) || is_datetime(self.from)",
+    "says": "When runs may start from is not a date and time with its offset.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "start.until",
+    "strength": "craft",
+    "target": "/start",
+    "phase": "plan",
+    "check": "!has(self.until) || (is_datetime(self.until) && (!has(self.from) || !is_datetime(self.from) || instant(self.until) > instant(self.from)))",
+    "says": "When runs may start until is not a date and time with its offset, or is not after from.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "limits.repeats",
+    "strength": "craft",
+    "target": "/limits",
+    "phase": "plan",
+    "check": "!has(self.repeats) || (self.repeats >= 1 && self.repeats <= 100)",
+    "says": "Repeats are not 1 to 100.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "limits.deadline",
+    "strength": "craft",
+    "target": "/limits",
+    "phase": "plan",
+    "check": "!has(self.deadline) || is_datetime(self.deadline) || is_duration(self.deadline)",
+    "says": "The deadline of a run is neither a date and time with its offset nor a duration above zero.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "limits.cost",
+    "strength": "craft",
+    "target": "/limits",
+    "phase": "plan",
+    "check": "!has(self.cost) || self.cost > 0",
+    "says": "The cost of a run is not more than 0.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "limits.month",
+    "strength": "craft",
+    "target": "/limits",
+    "phase": "plan",
+    "check": "!has(self.month) || self.month > 0",
+    "says": "The cost of a month is not more than 0.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.id",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "self.id.matches('^[a-z0-9-]{1,24}$') && !(self.id in ['asked', 'item'])",
+    "says": "An id is not 1 to 24 small letters, digits or -, or is asked or item.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.duplicate",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "index_of(ids, self.id) == index",
+    "says": "Two steps have the same id.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.do",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "self.do.trim() != ''",
+    "says": "A step does not say what to do.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.run",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "self.by == 'algorithm' ? has(self.run) && self.run.trim() != '' : !has(self.run)",
+    "says": "An algorithm has no command, or a step done by someone else has one.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.plan",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "self.by == 'plan' ? has(self.plan) && self.plan.trim() != '' && (!has(self.asked) || (type(self.asked) == string ? self.asked.trim() != '' : self.asked.size() > 0 && self.asked.all(k, k.trim() != ''))) : !has(self.plan) && !has(self.asked)",
+    "says": "A step done by a plan names none, or a step done by someone else names one or says what it asks one; or what a plan's step asks is blank, an object with no field, or has a field with a blank name.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.agent",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "self.by == 'agent' || (!has(self.agent) && !has(self.model) && !has(self.tools))",
+    "says": "A step no agent does chooses an agent, a model or tools.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.on_fail",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.on_fail) || self.by == 'algorithm'",
+    "says": "A step that is not an algorithm has someone behind it.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.person",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.person) || (self.by == 'person' && cel.bind(l, list_of(self.person), l.size() > 0 && l.all(v, v.trim() != '') && l.distinct().size() == l.size()))",
+    "says": "A step that is not a person's names a person, or names a blank id, no id or an id twice.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.after",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.after) || (self.after.all(a, index_of(ids, a) >= 0 && index_of(ids, a) < index) && self.after.distinct().size() == self.after.size())",
+    "says": "A step waits for a step that is not written before it, or names one twice.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.deadline",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.deadline) || is_datetime(self.deadline) || is_duration(self.deadline)",
+    "says": "A deadline is neither a date and time with its offset nor a duration above zero.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.not_before",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.not_before) || ((is_datetime(self.not_before) || is_duration(self.not_before)) && !(is_datetime(self.not_before) && has(self.deadline) && is_datetime(self.deadline) && instant(self.not_before) >= instant(self.deadline)))",
+    "says": "When a step may start is neither a date and time with its offset nor a duration above zero, or is a date not before its deadline.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.choices",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.choices) || (self.choices.size() >= 2 && self.choices.all(c, c.trim() != '') && self.choices.distinct().size() == self.choices.size())",
+    "says": "A step has fewer than 2 choices, a blank one, or one twice.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.when",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.when) || (self.when.size() == 1 && self.when.all(k, cel.bind(at, index_of(ids, k), at >= 0 && at in waits[index] && has(root.steps[at].choices) && self.when[k] in root.steps[at].choices)))",
+    "says": "A step is not for one answer of a step it waits for and that has that choice.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.for_each",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.for_each) || index_of(ids, self.for_each) in waits[index]",
+    "says": "A step is done for each item of a step it does not wait for.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "step.one_by_one",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.one_by_one) || has(self.for_each)",
+    "says": "A step does its items one by one but is not done for each item.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "proof.missing",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "self.by != 'agent' || (has(self.proof) && list_of(self.proof).exists(p, !has(p.when)))",
+    "says": "A step an agent does has no proof, or only proofs for one answer of a choice.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "proof.count",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).size() <= 8",
+    "says": "A step has more than 8 proofs.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "proof.algorithm",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, p.by != 'algorithm' || (has(p.run) != (has(p.needs) && p.needs.size() > 0) && (!has(p.run) || p.run.trim() != '')))",
+    "says": "A proof by an algorithm has neither a command nor needs, or has both.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "proof.agent",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, p.by != 'agent' || (has(p.check) && p.check.trim() != ''))",
+    "says": "A proof by an agent does not say what to look for.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "proof.same_agent",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, p.by != 'agent' || !(has(p.agent) && has(self.agent) && p.agent == self.agent))",
+    "says": "The agent that does a step is the one that judges it.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "proof.fields",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, p.all(k, k in ['by', 'back_to', 'when'] || k in (p.by == 'algorithm' ? ['run', 'needs'] : p.by == 'agent' ? ['check', 'agent', 'model', 'tools'] : ['ask', 'person'])))",
+    "says": "A proof has a field of another kind of proof.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "proof.tools",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, p.by != 'agent' || !has(p.tools) || p.tools.all(t, t in ['read', 'internet']))",
+    "says": "The agent that proves is given a kind of tool other than read and internet.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "proof.person",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, p.by != 'person' || !has(p.person) || cel.bind(l, list_of(p.person), l.size() > 0 && l.all(v, v.trim() != '') && l.distinct().size() == l.size()))",
+    "says": "A proof by a person names a blank id, no id or an id twice.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "proof.back_to",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, !has(p.back_to) || (p.back_to.size() > 0 && p.back_to.distinct().size() == p.back_to.size() && !has(self.for_each) && p.back_to.all(b, cel.bind(at, index_of(ids, b), at in waits[index] && !(has(root.steps[at].irreversible) && root.steps[at].irreversible)))))",
+    "says": "A proof sends work back to no step, to a step twice, to a step its step does not wait for or that cannot be undone, or from a step done for each item.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "proof.when",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, !has(p.when) || (p.when.size() == 1 && p.when.all(k, cel.bind(at, index_of(ids, k), at >= 0 && (at in waits[index] || at == index) && has(root.steps[at].choices) && p.when[k] in root.steps[at].choices))))",
+    "says": "A proof is not for one answer of its own step or one it waits for, that has that choice.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "need.path",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, p.by != 'algorithm' || !has(p.needs) || p.needs.all(n, n.path.trim() != '' && !n.path.matches(r'^([/\\\\]|[A-Za-z]:)') && !n.path.matches(r'(^|[/\\\\])\\.\\.([/\\\\]|$)')))",
+    "says": "A need has no path, or its path is outside the folder.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "need.at_least",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, p.by != 'algorithm' || !has(p.needs) || p.needs.all(n, !(n.need == 'files' && has(n.at_least) && n.at_least == 0)))",
+    "says": "A need of files asks for at least 0.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "need.files",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, p.by != 'algorithm' || !has(p.needs) || p.needs.all(n, n.need != 'names' || n.files.trim() != ''))",
+    "says": "A need of names does not say which files.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "need.headings",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "plan",
+    "check": "!has(self.proof) || list_of(self.proof).all(p, p.by != 'algorithm' || !has(p.needs) || p.needs.all(n, n.need != 'headings' || (n.headings.size() > 0 && n.headings.all(h, h.trim() != ''))))",
+    "says": "A need of headings names no heading.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "reference.unknown",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "references",
+    "check": "(work_refs[index] + proof_refs[index]).all(name, cel.bind(parts, name.split('.'), !(parts.exists(i, f, i > 0 && f == '')) && (parts[0] in ['asked', 'item'] || index_of(ids, parts[0]) >= 0)))",
+    "says": "A text names something that is neither asked nor a step.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "reference.not_before",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "references",
+    "check": "work_refs[index].all(name, cel.bind(parts, name.split('.'), parts.exists(i, f, i > 0 && f == '') || parts[0] in ['asked', 'item'] || cel.bind(at, index_of(ids, parts[0]), at < 0 || at in waits[index] || at < index))) && proof_refs[index].all(name, cel.bind(parts, name.split('.'), parts.exists(i, f, i > 0 && f == '') || parts[0] in ['asked', 'item'] || cel.bind(at, index_of(ids, parts[0]), at < 0 || at in waits[index] || at <= index)))",
+    "says": "A text names its own step or a later one where it may not.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "reference.not_waited",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "references",
+    "check": "(work_refs[index] + proof_refs[index]).all(name, cel.bind(parts, name.split('.'), parts.exists(i, f, i > 0 && f == '') || parts[0] in ['asked', 'item'] || cel.bind(at, index_of(ids, parts[0]), at < 0 || at >= index || at in waits[index])))",
+    "says": "A text names an earlier step that its step does not wait for.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  },
+  {
+    "id": "reference.item",
+    "strength": "craft",
+    "target": "/steps/*",
+    "phase": "references",
+    "check": "(work_refs[index] + proof_refs[index]).all(name, cel.bind(parts, name.split('.'), parts.exists(i, f, i > 0 && f == '') || parts[0] != 'item' || has(self.for_each)))",
+    "says": "A text names item in a step that is not done for each item.",
+    "origin": "VPF 1.1 specification, section 6 (problems)"
+  }
+]

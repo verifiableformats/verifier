@@ -1,0 +1,82 @@
+[
+  {
+    "id": "functions.datetime",
+    "strength": "craft",
+    "target": "",
+    "check": "has(self.at) ? is_datetime(self.at) : true",
+    "says": "at is not a date and time with an offset.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "functions.duration",
+    "strength": "craft",
+    "target": "",
+    "check": "has(self.wait) ? is_duration(self.wait) : true",
+    "says": "wait is not a duration above zero.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "functions.order",
+    "strength": "craft",
+    "target": "",
+    "check": "has(self.from) && has(self.until) ? instant(self.from) < instant(self.until) : true",
+    "says": "until is not after from.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "functions.refs",
+    "strength": "craft",
+    "target": "",
+    "check": "has(self.text) ? find_all(self.text, '\\\\{\\\\{\\\\s*([^{}\\\\s]+)\\\\s*\\\\}\\\\}').all(r, r in ['a', 'b']) : true",
+    "says": "The text names something other than a or b.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "functions.texts",
+    "strength": "craft",
+    "target": "",
+    "check": "has(self.tree) ? texts(self.tree).all(t, t != 'bad') : true",
+    "says": "A text anywhere in tree is bad.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "functions.pick",
+    "strength": "craft",
+    "target": "",
+    "check": "has(self.form) ? texts(pick(self.form, ['title', 'body'])).all(t, t.trim() != '') : true",
+    "says": "The title or the body of the form is blank.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "functions.list_of",
+    "strength": "craft",
+    "target": "",
+    "check": "has(self.one_or_many) ? list_of(self.one_or_many).size() <= 2 : true",
+    "says": "There are more than 2.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "functions.index_of",
+    "strength": "craft",
+    "target": "",
+    "check": "has(self.names) ? index_of(self.names, 'x') == self.x_at : true",
+    "says": "x is not where x_at says.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "functions.sum",
+    "strength": "craft",
+    "target": "",
+    "check": "has(self.lines) ? sum(self.lines) == self.total : true",
+    "says": "The lines do not add up to the total.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "functions.parses_cel",
+    "strength": "craft",
+    "target": "",
+    "check": "has(self.expr) ? parses_cel(self.expr) : true",
+    "says": "expr is not a CEL expression.",
+    "origin": "verifier conformance"
+  }
+]

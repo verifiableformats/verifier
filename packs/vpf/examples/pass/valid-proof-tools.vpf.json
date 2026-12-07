@@ -1,0 +1,24 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A market brief with a source for every fact",
+  "steps": [
+    {
+      "id": "research",
+      "do": "Research the market and write brief.md, with a source for every fact.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write",
+        "internet"
+      ],
+      "proof": {
+        "by": "agent",
+        "check": "Every fact in brief.md is said by its source.",
+        "tools": [
+          "read",
+          "internet"
+        ]
+      }
+    }
+  ]
+}

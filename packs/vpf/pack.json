@@ -1,0 +1,39 @@
+{
+  "id": "vpf",
+  "version": "1.1.0",
+  "says": "A plan in the Verifiable Plan Format (VPF) 1.1 has no problem that section 6 of its specification defines.",
+  "source": {
+    "repository": "https://github.com/verifiableformats/vpf",
+    "commit": "44348780ba16ded1ba4777dbc01087de403125d7"
+  },
+  "shape": {
+    "schema": "plan.schema.json",
+    "code": "file.invalid",
+    "says": "The file is not a plan in VPF 1.1."
+  },
+  "phases": [
+    "plan",
+    "references"
+  ],
+  "values": [
+    {
+      "name": "ids",
+      "is": "root.steps.map(s, s.id)"
+    },
+    {
+      "name": "work_refs",
+      "is": "root.steps.map(s, find_all(texts(pick(s, ['do', 'run', 'agent', 'asked', 'person'])), r'\\{\\{\\s*([^{}\\s]+)\\s*\\}\\}'))"
+    },
+    {
+      "name": "proof_refs",
+      "is": "root.steps.map(s, find_all(texts(has(s.proof) ? list_of(s.proof).map(p, [pick(p, ['run', 'check', 'ask', 'agent', 'person']), has(p.needs) ? p.needs.map(n, n.path) : []]) : []), r'\\{\\{\\s*([^{}\\s]+)\\s*\\}\\}'))"
+    }
+  ],
+  "graphs": [
+    {
+      "name": "waits",
+      "nodes": "/steps/*",
+      "edges": "has(self.after) ? self.after.map(a, index_of(ids, a)).filter(at, at >= 0 && at < index) : (index > 0 ? [index - 1] : [])"
+    }
+  ]
+}

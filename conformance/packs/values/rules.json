@@ -1,0 +1,18 @@
+[
+  {
+    "id": "values.link",
+    "strength": "craft",
+    "target": "/pages/*/links/*",
+    "check": "self in ids",
+    "says": "A link names no page.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "values.count",
+    "strength": "craft",
+    "target": "",
+    "check": "count <= 3",
+    "says": "There are more than 3 pages.",
+    "origin": "verifier conformance"
+  }
+]

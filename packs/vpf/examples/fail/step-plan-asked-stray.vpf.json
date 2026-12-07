@@ -1,0 +1,26 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A welcome note",
+  "steps": [
+    {
+      "id": "pick",
+      "do": "Name the one to hire.",
+      "by": "person"
+    },
+    {
+      "id": "welcome",
+      "do": "Write welcome.md for {{pick}}.",
+      "by": "agent",
+      "asked": "{{pick}}",
+      "proof": {
+        "by": "algorithm",
+        "needs": [
+          {
+            "need": "files",
+            "path": "welcome.md"
+          }
+        ]
+      }
+    }
+  ]
+}

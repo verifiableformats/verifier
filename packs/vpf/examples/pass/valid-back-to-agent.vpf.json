@@ -1,0 +1,32 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A translated and checked page",
+  "steps": [
+    {
+      "id": "terms",
+      "do": "Write terms.md with the words to keep.",
+      "by": "agent",
+      "proof": {
+        "by": "algorithm",
+        "needs": [
+          {
+            "need": "files",
+            "path": "terms.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page",
+      "do": "Translate page.md to page.es.md with terms.md.",
+      "by": "agent",
+      "proof": {
+        "by": "agent",
+        "check": "page.es.md keeps every word of terms.md.",
+        "back_to": [
+          "terms"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "Every new colleague welcomed",
+  "steps": [
+    {
+      "id": "people",
+      "do": "List who starts this month, as JSON.",
+      "by": "algorithm",
+      "run": "hr starters --json"
+    },
+    {
+      "id": "welcome",
+      "do": "Welcome {{item.name}} to {{item.team}}.",
+      "by": "plan",
+      "plan": "onboarding",
+      "for_each": "people",
+      "one_by_one": "yes"
+    }
+  ]
+}

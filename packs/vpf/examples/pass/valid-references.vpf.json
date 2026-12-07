@@ -1,0 +1,37 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "The monthly sales report, sent to the team",
+  "steps": [
+    {
+      "id": "numbers",
+      "do": "Export last month's sales to report/sales.csv.",
+      "by": "algorithm",
+      "run": "export-sales --month last --out report/sales.csv"
+    },
+    {
+      "id": "report",
+      "do": "Write the report from {{ numbers }} for {{asked}}.",
+      "by": "agent",
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "files",
+              "path": "report/{{asked}}.md"
+            }
+          ]
+        },
+        {
+          "by": "agent",
+          "check": "It uses {{numbers}}."
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "do": "Read {{report}}.",
+      "by": "person"
+    }
+  ]
+}

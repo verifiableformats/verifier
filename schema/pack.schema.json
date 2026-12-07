@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verifiableformats.org/schema/verifier-pack-0.schema.json",
+  "title": "Verifier pack manifest, version 0",
+  "description": "The pack.json file of a verifier pack: what the pack is, the schema files it checks shape with, the values and graphs its rules read, and the order of its phases. The rules themselves are in rules.json.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "says"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "description": "The pack's name. It never changes once published.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "version": {
+      "description": "The pack's version, in Semantic Versioning.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+    },
+    "says": {
+      "description": "What the pack checks, in one plain sentence.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "description": "Where the pack's knowledge comes from, when it is written from another work.",
+      "type": "object",
+      "required": [
+        "repository",
+        "commit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "shape": {
+      "description": "The JSON Schema the whole file must meet before any rule runs.",
+      "type": "object",
+      "required": [
+        "schema"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "#/$defs/file"
+        },
+        "code": {
+          "description": "The problem code of a file that is not JSON or does not meet the schema. Defaults to the pack id followed by .shape.",
+          "$ref": "#/$defs/code"
+        },
+        "says": {
+          "description": "The plain sentence for that problem.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "phases": {
+      "description": "The phases rules run in, in order. A phase runs only when every earlier phase, and the shape, found no problem. Defaults to one phase named rules.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/name"
+      }
+    },
+    "values": {
+      "description": "Values computed once, in order, after the shape passes. Each later value and every rule may read the earlier ones by name.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "is"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/name"
+          },
+          "is": {
+            "$ref": "#/$defs/expression"
+          }
+        }
+      }
+    },
+    "graphs": {
+      "description": "Graphs over the nodes a pattern selects. Each graph becomes a value: for each node, by its position, the sorted positions of every node it reaches.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "nodes",
+          "edges"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/name"
+          },
+          "nodes": {
+            "$ref": "#/$defs/pattern"
+          },
+          "key": {
+            "description": "The key of a node. When it is given, edges are keys; otherwise edges are positions.",
+            "$ref": "#/$defs/expression"
+          },
+          "edges": {
+            "description": "The nodes a node points to: a list of keys or of positions. Ones that name no node are left out.",
+            "$ref": "#/$defs/expression"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 64
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+      "maxLength": 128
+    },
+    "file": {
+      "description": "A path inside the pack's folder, with / between folders and no .. segment.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"
+    },
+    "pattern": {
+      "description": "A JSON Pointer in which a segment * matches every item of a list or field of an object. The empty text is the whole file.",
+      "type": "string",
+      "pattern": "^(/[^/]*)*$"
+    },
+    "expression": {
+      "description": "A Common Expression Language (CEL) expression.",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

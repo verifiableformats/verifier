@@ -1,0 +1,23 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "The build is green",
+  "steps": [
+    {
+      "id": "fix",
+      "do": "Make the tests pass.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write",
+        "commands"
+      ],
+      "proof": {
+        "by": "agent",
+        "check": "No test was skipped or weakened.",
+        "tools": [
+          "commands"
+        ]
+      }
+    }
+  ]
+}

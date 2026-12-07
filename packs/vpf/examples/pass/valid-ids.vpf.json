@@ -1,0 +1,16 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "Edges",
+  "steps": [
+    {
+      "id": "a",
+      "do": "One.",
+      "by": "person"
+    },
+    {
+      "id": "abcdefghij-0123456789-xy",
+      "do": "Two.",
+      "by": "person"
+    }
+  ]
+}

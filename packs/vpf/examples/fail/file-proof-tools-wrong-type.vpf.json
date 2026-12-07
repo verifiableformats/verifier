@@ -1,0 +1,16 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A market brief",
+  "steps": [
+    {
+      "id": "research",
+      "do": "Write brief.md about the market.",
+      "by": "agent",
+      "proof": {
+        "by": "agent",
+        "check": "brief.md is right.",
+        "tools": "internet"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A new colleague hired",
+  "steps": [
+    {
+      "id": "role",
+      "do": "Describe the role.",
+      "by": "person"
+    },
+    {
+      "id": "contract",
+      "do": "Write the contract.",
+      "by": "person",
+      "when": {
+        "role": "employee"
+      }
+    }
+  ]
+}

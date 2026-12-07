@@ -1,0 +1,22 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "The release tagged and pushed",
+  "steps": [
+    {
+      "id": "notes",
+      "do": "Write the release notes in NOTES.md.",
+      "by": "agent",
+      "proof": {
+        "by": "person",
+        "ask": "Can these notes go out?"
+      }
+    },
+    {
+      "id": "push",
+      "do": "Push the tag.",
+      "by": "algorithm",
+      "run": "git push origin v1.0.0",
+      "irreversible": "yes"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "Every help page in Spanish",
+  "steps": [
+    {
+      "id": "translate",
+      "do": "Translate {{item}}.",
+      "by": "person",
+      "for_each": "translate"
+    }
+  ]
+}

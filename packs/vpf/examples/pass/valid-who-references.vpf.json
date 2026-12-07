@@ -1,0 +1,34 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "The help pages in every language",
+  "steps": [
+    {
+      "id": "languages",
+      "do": "List the languages and their reviewers, as JSON.",
+      "by": "algorithm",
+      "run": "cat languages.json"
+    },
+    {
+      "id": "translate",
+      "do": "Translate help/en/ to help/{{item.lang}}/.",
+      "by": "agent",
+      "agent": "{{item.translator}}",
+      "for_each": "languages",
+      "proof": [
+        {
+          "by": "agent",
+          "agent": "{{item.judge}}",
+          "check": "help/{{item.lang}}/ says what help/en/ says."
+        },
+        {
+          "by": "person",
+          "person": [
+            "{{item.reviewer}}",
+            "maria"
+          ],
+          "ask": "Is help/{{item.lang}}/ right?"
+        }
+      ]
+    }
+  ]
+}

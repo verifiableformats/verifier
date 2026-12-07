@@ -1,0 +1,26 @@
+[
+  {
+    "id": "graphs.loop",
+    "strength": "craft",
+    "target": "/tasks/*",
+    "check": "!(index in needs[index])",
+    "says": "A task waits for itself through others.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "graphs.first",
+    "strength": "craft",
+    "target": "/tasks/*",
+    "check": "index == 0 || 0 in before[index]",
+    "says": "A task does not come after the first.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "graphs.sorted",
+    "strength": "craft",
+    "target": "",
+    "check": "needs.all(r, r == r.sort())",
+    "says": "Reached positions are not sorted.",
+    "origin": "verifier conformance"
+  }
+]

@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = ["crates/vf-verifier", "crates/vf-verifier-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.86"
+license = "Apache-2.0"
+repository = "https://github.com/verifiableformats/verifier"
+homepage = "https://verifiableformats.org/verifier"
+
+[workspace.dependencies]
+vf-verifier = { path = "crates/vf-verifier", version = "0.1.0" }
+cel = { version = "0.16.1", default-features = false, features = ["regex", "json"] }
+clap = { version = "4.6", features = ["derive"] }
+jsonschema = { version = "0.65", default-features = false }
+regex = "1.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"

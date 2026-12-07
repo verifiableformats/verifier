@@ -1,0 +1,10 @@
+{
+  "id": "shape",
+  "version": "0.1.0",
+  "says": "A file is an object with a name.",
+  "shape": {
+    "schema": "file.schema.json",
+    "code": "shape.invalid",
+    "says": "The file is not an object with a name."
+  }
+}

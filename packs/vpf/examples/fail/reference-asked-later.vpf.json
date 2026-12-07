@@ -1,0 +1,18 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A new colleague with accounts",
+  "steps": [
+    {
+      "id": "accounts",
+      "do": "Open the accounts of the new colleague.",
+      "by": "plan",
+      "plan": "new-employee-onboarding",
+      "asked": "{{pick}}"
+    },
+    {
+      "id": "pick",
+      "do": "Name the one to hire.",
+      "by": "person"
+    }
+  ]
+}

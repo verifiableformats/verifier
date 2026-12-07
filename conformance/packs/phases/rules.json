@@ -1,0 +1,37 @@
+[
+  {
+    "id": "phases.a",
+    "strength": "craft",
+    "target": "",
+    "phase": "fields",
+    "check": "self.a == 1",
+    "says": "a is not 1.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "phases.b",
+    "strength": "craft",
+    "target": "",
+    "phase": "fields",
+    "check": "self.b == 1",
+    "says": "b is not 1.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "phases.c",
+    "strength": "craft",
+    "target": "",
+    "phase": "references",
+    "check": "self.c == 1",
+    "says": "c is not 1.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "phases.d",
+    "strength": "practice",
+    "target": "",
+    "check": "self.d == 1",
+    "says": "d is not 1.",
+    "origin": "verifier conformance"
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "id": "errors",
+  "version": "0.1.0",
+  "says": "A rule that cannot be evaluated fails the check."
+}

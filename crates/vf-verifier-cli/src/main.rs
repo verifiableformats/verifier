@@ -1,0 +1,229 @@
+//! The `verify` command: checks files against verifier packs, runs a pack's own examples and explains problem codes.
+//!
+//! It ends with 0 when everything passes, 1 when a file has a problem or an example fails, and 2 when it cannot do
+//! what was asked, such as reading a pack.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use clap::{Parser, Subcommand, ValueEnum};
+use vf_verifier::{Cases, Outcome, Pack, PackError, Report, check, sarif};
+
+#[derive(Parser)]
+#[command(
+    name = "verify",
+    version,
+    about = "Check files against verifier packs, deterministically."
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Check files with packs; ends with 0 only when every file passes.
+    Check {
+        /// The files to check.
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+        /// A pack folder to check with; give it once per pack.
+        #[arg(long = "pack", required = true)]
+        packs: Vec<PathBuf>,
+        /// How to print the result.
+        #[arg(long, value_enum, default_value_t = Format::Text)]
+        format: Format,
+        /// Also write the result as a SARIF 2.1.0 log to this file.
+        #[arg(long)]
+        sarif: Option<PathBuf>,
+    },
+    /// Run the examples of each pack folder; ends with 0 only when every example gives what its case says.
+    TestPack {
+        /// The pack folders.
+        #[arg(required = true)]
+        dirs: Vec<PathBuf>,
+    },
+    /// Run a cases file: each file must pass, or have exactly the problem codes its case lists.
+    Test {
+        /// The cases file; each case's file is relative to its folder.
+        cases: PathBuf,
+        /// A pack folder to check every case with; give it once per pack.
+        #[arg(long = "pack")]
+        packs: Vec<PathBuf>,
+        /// The folder of packs that cases naming a pack are checked with.
+        #[arg(long = "packs")]
+        packs_dir: Option<PathBuf>,
+    },
+    /// Say what a problem code means, from the packs that define it.
+    Explain {
+        /// The problem code.
+        code: String,
+        /// A pack folder to look in; give it once per pack.
+        #[arg(long = "pack", required = true)]
+        packs: Vec<PathBuf>,
+    },
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum Format {
+    /// Plain words.
+    Text,
+    /// The report of each file as JSON.
+    Json,
+    /// One SARIF 2.1.0 log.
+    Sarif,
+}
+
+/// Why the command could not do what was asked.
+struct Failure(String);
+
+impl From<PackError> for Failure {
+    fn from(error: PackError) -> Self {
+        Self(error.to_string())
+    }
+}
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    let result = match cli.command {
+        Command::Check {
+            files,
+            packs,
+            format,
+            sarif,
+        } => run_check(&files, &packs, format, sarif.as_deref()),
+        Command::TestPack { dirs } => run_test_pack(&dirs),
+        Command::Test {
+            cases,
+            packs,
+            packs_dir,
+        } => run_test(&cases, &packs, packs_dir.as_deref()),
+        Command::Explain { code, packs } => run_explain(&code, &packs),
+    };
+    match result {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::from(1),
+        Err(Failure(message)) => {
+            eprintln!("verify: {message}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn load_packs(dirs: &[PathBuf]) -> Result<Vec<Pack>, Failure> {
+    dirs.iter()
+        .map(|dir| Pack::load(dir).map_err(|error| Failure(format!("{}: {error}", dir.display()))))
+        .collect()
+}
+
+fn run_check(files: &[PathBuf], dirs: &[PathBuf], format: Format, sarif_path: Option<&Path>) -> Result<bool, Failure> {
+    let packs = load_packs(dirs)?;
+    let mut reports: Vec<(String, Report)> = Vec::with_capacity(files.len());
+    for file in files {
+        let text = fs::read_to_string(file).map_err(|error| Failure(format!("{}: {error}", file.display())))?;
+        reports.push((file.display().to_string(), check(&text, &packs)));
+    }
+    let named: Vec<(&str, &Report)> = reports.iter().map(|(name, report)| (name.as_str(), report)).collect();
+    let log = || serde_json::to_string_pretty(&sarif(&named)).expect("a SARIF log serializes");
+    match format {
+        Format::Text => reports
+            .iter()
+            .for_each(|(name, report)| print!("{}", report.to_text(name))),
+        Format::Json => {
+            let all: BTreeMap<&str, &Report> = named.iter().copied().collect();
+            println!("{}", serde_json::to_string_pretty(&all).expect("reports serialize"));
+        }
+        Format::Sarif => println!("{}", log()),
+    }
+    if let Some(path) = sarif_path {
+        fs::write(path, log() + "\n").map_err(|error| Failure(format!("{}: {error}", path.display())))?;
+    }
+    Ok(reports.iter().all(|(_, report)| report.passed))
+}
+
+fn print_outcomes(name: &str, outcomes: &[Outcome]) -> bool {
+    let failed: Vec<&Outcome> = outcomes.iter().filter(|outcome| !outcome.passed()).collect();
+    println!(
+        "{name}: {} of {} examples give what their case says",
+        outcomes.len() - failed.len(),
+        outcomes.len()
+    );
+    for outcome in &failed {
+        println!(
+            "  {}: expected {:?}, found {:?}",
+            outcome.file, outcome.expected, outcome.found
+        );
+    }
+    failed.is_empty()
+}
+
+fn run_test_pack(dirs: &[PathBuf]) -> Result<bool, Failure> {
+    let mut passed = true;
+    for dir in dirs {
+        let pack = Pack::load(dir).map_err(|error| Failure(format!("{}: {error}", dir.display())))?;
+        let outcomes = pack.test(dir)?;
+        passed &= print_outcomes(&format!("{}@{}", pack.id(), pack.version()), &outcomes);
+    }
+    Ok(passed)
+}
+
+fn run_test(cases_path: &Path, dirs: &[PathBuf], packs_dir: Option<&Path>) -> Result<bool, Failure> {
+    let cases = Cases::load(cases_path)?;
+    let common = load_packs(dirs)?;
+    let mut named: BTreeMap<String, Vec<Pack>> = BTreeMap::new();
+    for case in &cases.cases {
+        if let Some(name) = &case.pack {
+            if !named.contains_key(name) {
+                let dir =
+                    packs_dir.ok_or_else(|| Failure(format!("{} names the pack {name}; give --packs", case.file)))?;
+                let mut packs = load_packs(dirs)?;
+                packs.push(Pack::load(dir.join(name)).map_err(|error| Failure(format!("{name}: {error}")))?);
+                named.insert(name.clone(), packs);
+            }
+        } else if common.is_empty() {
+            return Err(Failure(format!("{} names no pack; give --pack", case.file)));
+        }
+    }
+    let base = cases_path.parent().unwrap_or(Path::new("."));
+    let outcomes = cases.run(base, |case| {
+        Ok(case
+            .pack
+            .as_ref()
+            .map_or(common.as_slice(), |name| named[name].as_slice()))
+    })?;
+    Ok(print_outcomes(&cases_path.display().to_string(), &outcomes))
+}
+
+fn run_explain(code: &str, dirs: &[PathBuf]) -> Result<bool, Failure> {
+    let packs = load_packs(dirs)?;
+    let mut found = false;
+    for pack in &packs {
+        if let Some((shape_code, says)) = pack.shape_code() {
+            if shape_code == code {
+                println!("{code} ({}@{}, shape)\n  {says}", pack.id(), pack.version());
+                found = true;
+            }
+        }
+        for rule in pack.rules().iter().filter(|rule| rule.id == code) {
+            let target = if rule.target.is_empty() {
+                "the whole file"
+            } else {
+                &rule.target
+            };
+            println!("{code} ({}@{}, {})", pack.id(), pack.version(), rule.strength);
+            println!(
+                "  {}\n  looks at: {target}\n  holds when: {}\n  origin: {}",
+                rule.says,
+                rule.check(),
+                rule.origin
+            );
+            found = true;
+        }
+    }
+    if !found {
+        return Err(Failure(format!("no pack given defines the code {code}")));
+    }
+    Ok(true)
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A report",
+  "steps": [
+    {
+      "id": "report",
+      "do": "Write report.md.",
+      "by": "agent",
+      "agent": "{{writer}}",
+      "proof": {
+        "by": "algorithm",
+        "needs": [
+          {
+            "need": "files",
+            "path": "report.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "writer",
+      "do": "Which agent writes the report?",
+      "by": "person"
+    }
+  ]
+}
