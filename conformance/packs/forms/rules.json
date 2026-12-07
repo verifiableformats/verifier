@@ -1,0 +1,26 @@
+[
+  {
+    "id": "forms.id.unique",
+    "strength": "craft",
+    "target": "/parts/*",
+    "check": "part_ids.filter(i, i == self.id).size() == 1",
+    "says": "Two parts have the same id.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "forms.declared",
+    "strength": "craft",
+    "target": "/declared/*",
+    "check": "self in kinds",
+    "says": "A declared kind is not a kind of any pack in use.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "forms.kinds.sorted",
+    "strength": "craft",
+    "target": "",
+    "check": "kinds == kinds.sort() && kinds.size() == kinds.distinct().size()",
+    "says": "The kinds are not sorted and unique.",
+    "origin": "verifier conformance"
+  }
+]

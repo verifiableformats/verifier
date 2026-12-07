@@ -1,0 +1,8 @@
+{
+  "id": "orphan",
+  "version": "0.1.0",
+  "says": "Depends on a pack that is not there.",
+  "depends": {
+    "sauces": "0.1.0"
+  }
+}

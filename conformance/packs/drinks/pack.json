@@ -1,0 +1,8 @@
+{
+  "id": "drinks",
+  "version": "0.1.0",
+  "says": "Drinks.",
+  "kinds": {
+    "Drink": "Drink.schema.json"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "uses": [
+    "dishes@0.2.0"
+  ],
+  "declared": [
+    "drinks:Drink"
+  ],
+  "parts": []
+}

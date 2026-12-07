@@ -1,0 +1,8 @@
+{
+  "id": "dishes",
+  "version": "0.1.0",
+  "says": "Dishes, before options.",
+  "kinds": {
+    "Dish": "Dish.schema.json"
+  }
+}

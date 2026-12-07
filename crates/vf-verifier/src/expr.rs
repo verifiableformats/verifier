@@ -13,7 +13,7 @@ use crate::functions;
 const MAX_ITERATIONS: u64 = 1_000_000;
 
 /// The names the engine binds itself, which values and graphs may not take.
-pub(crate) const RESERVED: [&str; 4] = ["root", "self", "index", "path"];
+pub(crate) const RESERVED: [&str; 5] = ["root", "self", "index", "path", "kinds"];
 
 /// A standard CEL extension, added to an environment.
 type Library = fn(&mut Env) -> Result<(), cel::DeclarationError>;

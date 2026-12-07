@@ -1,9 +1,9 @@
-//! Every pack in packs/ proves itself with its own examples.
+//! Every pack in packs/ proves itself with its own examples, finding the packs it depends on in packs/.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use vf_verifier::Pack;
+use vf_verifier::{Library, Pack};
 
 fn repository() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -11,11 +11,12 @@ fn repository() -> PathBuf {
 
 #[test]
 fn every_pack_passes_its_own_examples() {
+    let library = Library::load(repository().join("packs")).unwrap();
     let mut tested = 0;
     for entry in fs::read_dir(repository().join("packs")).unwrap() {
         let dir = entry.unwrap().path();
         let pack = Pack::load(&dir).unwrap();
-        let outcomes = pack.test(&dir).unwrap();
+        let outcomes = pack.test(&dir, &library).unwrap();
         assert!(!outcomes.is_empty(), "{} has no example", pack.id());
         let failures: Vec<String> = outcomes
             .iter()
@@ -43,7 +44,7 @@ fn every_pack_passes_its_own_examples() {
 #[test]
 fn the_vpf_pack_has_every_vpf_conformance_case() {
     let dir = repository().join("packs/vpf");
-    let outcomes = Pack::load(&dir).unwrap().test(&dir).unwrap();
+    let outcomes = Pack::load(&dir).unwrap().test(&dir, &Library::default()).unwrap();
     assert_eq!(outcomes.len(), 218);
     assert_eq!(
         outcomes.iter().filter(|outcome| outcome.expected.is_empty()).count(),

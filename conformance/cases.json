@@ -1,5 +1,5 @@
 {
-  "description": "Engine conformance. Each case checks one file with one pack from packs/. A valid file has no problem; an invalid file has exactly the listed problem codes.",
+  "description": "Engine conformance. Each case checks one file with one pack from packs/; every pack in packs/ is the library that uses and depends are found in. A valid file has no problem; an invalid file has exactly the listed problem codes.",
   "cases": [
     {
       "pack": "shape",
@@ -350,6 +350,231 @@
       "file": "files/errors/good.json",
       "valid": true,
       "note": "Both rules hold."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/declared.json",
+      "valid": true,
+      "note": "kinds is the sorted list of every kind of the packs in use."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/declared-unknown.json",
+      "valid": false,
+      "problems": [
+        "forms.declared"
+      ],
+      "note": "A kind of a pack the file does not use is not in kinds."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/good.json",
+      "valid": true,
+      "note": "Each kind is checked by its pack; a part whose kind is null or empty is not located."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/missing-pack.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "The file uses a pack the library does not hold."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/wrong-version.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "The library holds the pack, but not at that version."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/no-version.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "A pack the file uses is named as id@version."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/two-versions.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "One check uses one version of a pack."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/unknown-kind.json",
+      "valid": false,
+      "problems": [
+        "verifier.kind"
+      ],
+      "note": "The pack declares no such kind."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/unused-kind.json",
+      "valid": false,
+      "problems": [
+        "verifier.kind"
+      ],
+      "note": "The kind belongs to a pack the file does not use."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/not-a-kind.json",
+      "valid": false,
+      "problems": [
+        "verifier.kind"
+      ],
+      "note": "A kind is written pack:Kind."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/kind-shape.json",
+      "valid": false,
+      "problems": [
+        "dishes.shape"
+      ],
+      "note": "A part that breaks its kind's schema gets the pack's shape code, and no rule runs."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/nested-kind-shape.json",
+      "valid": false,
+      "problems": [
+        "dishes.shape"
+      ],
+      "note": "A kind located inside another kind is checked against its own schema."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/dish-price.json",
+      "valid": false,
+      "problems": [
+        "dishes.price"
+      ],
+      "note": "A rule that targets a kind."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/option-extra.json",
+      "valid": false,
+      "problems": [
+        "dishes.option.extra"
+      ],
+      "note": "A rule that targets a nested kind; path and index lead to the node."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/depends-value.json",
+      "valid": false,
+      "problems": [
+        "dishes.pairs"
+      ],
+      "note": "A pack's rules read the values of the packs it depends on."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/format-rule.json",
+      "valid": false,
+      "problems": [
+        "forms.id.unique"
+      ],
+      "note": "The format pack's rules run beside the kinds' rules."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/file-shape.json",
+      "valid": false,
+      "problems": [
+        "forms.shape"
+      ],
+      "note": "The file's shape is checked before kinds are located."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/missing-dependency.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "A pack depends on a version the library does not hold."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/dependency-version.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "A pack depends on another version of a pack the check already uses."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/dependency-loop.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "Packs that depend on each other in a loop."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/rule-clash.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "Two packs of one check have a rule with the same id."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/name-clash.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "A pack names a value as a pack it depends on does."
+    },
+    {
+      "pack": "loose",
+      "file": "files/loose/no-kind.json",
+      "valid": false,
+      "problems": [
+        "verifier.expression"
+      ],
+      "note": "A locator that cannot be evaluated."
+    },
+    {
+      "pack": "loose",
+      "file": "files/loose/number-kind.json",
+      "valid": false,
+      "problems": [
+        "verifier.expression"
+      ],
+      "note": "A locator gives text, null or nothing else."
+    },
+    {
+      "pack": "loose",
+      "file": "files/loose/no-uses.json",
+      "valid": true,
+      "note": "A file without the uses field uses no pack."
+    },
+    {
+      "pack": "loose",
+      "file": "files/loose/uses-not-a-list.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "The uses field is a list of id@version."
     }
   ]
 }

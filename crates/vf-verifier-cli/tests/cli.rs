@@ -81,6 +81,38 @@ fn test_runs_a_suite_of_many_packs() {
 }
 
 #[test]
+fn check_finds_the_packs_a_file_uses_in_the_library() {
+    let good = "conformance/files/forms/good.json";
+    let alone = verify(&["check", good, "--pack", "conformance/packs/forms"]);
+    assert_eq!(alone.status.code(), Some(1));
+    assert!(
+        stdout(&alone).contains("verifier.pack at /uses/0"),
+        "{}",
+        stdout(&alone)
+    );
+
+    let output = verify(&[
+        "check",
+        good,
+        "--pack",
+        "conformance/packs/forms",
+        "--packs",
+        "conformance/packs",
+    ]);
+    assert_eq!(output.status.code(), Some(0), "{}", stdout(&output));
+    assert_eq!(
+        stdout(&output),
+        format!("{good}: passes (forms@0.1.0, dishes@0.2.0, drinks@0.1.0)\n")
+    );
+}
+
+#[test]
+fn test_pack_finds_dependencies_in_the_library() {
+    let output = verify(&["test-pack", "packs/vpf", "--packs", "packs"]);
+    assert_eq!(output.status.code(), Some(0), "{}", stdout(&output));
+}
+
+#[test]
 fn explain_says_what_a_code_means() {
     let output = verify(&["explain", "file.invalid", "--pack", "packs/vpf"]);
     assert_eq!(output.status.code(), Some(0));

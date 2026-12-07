@@ -1,0 +1,8 @@
+{
+  "id": "ring-b",
+  "version": "0.1.0",
+  "says": "Depends on ring-a.",
+  "depends": {
+    "ring-a": "0.1.0"
+  }
+}

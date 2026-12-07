@@ -1,0 +1,8 @@
+{
+  "id": "stale",
+  "version": "0.1.0",
+  "says": "Depends on an older forms than the check uses.",
+  "depends": {
+    "forms": "0.0.9"
+  }
+}

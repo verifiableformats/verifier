@@ -23,7 +23,7 @@ jobs:
       - name: The engine builds to WebAssembly
         run: cargo build -p vf-verifier --target wasm32-unknown-unknown
       - name: Every pack passes its own examples
-        run: cargo run -q -p vf-verifier-cli -- test-pack packs/*
+        run: cargo run -q -p vf-verifier-cli -- test-pack packs/* --packs packs
 
   vpf-source:
     runs-on: ubuntu-latest

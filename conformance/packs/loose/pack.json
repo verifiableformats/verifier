@@ -1,0 +1,14 @@
+{
+  "id": "loose",
+  "version": "0.1.0",
+  "says": "Locates parts without checking their shape first.",
+  "uses": {
+    "at": "/uses"
+  },
+  "locate": [
+    {
+      "at": "/parts/*",
+      "kind": "self.kind"
+    }
+  ]
+}
