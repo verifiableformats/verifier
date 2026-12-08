@@ -22,7 +22,7 @@ the rule, the place, who decided, why and when. Waivers live with the work, in a
 ```
 
 A waivers file MUST meet
-[`verifier-waivers-0.schema.json`](https://github.com/verifiableformats/verifier/blob/main/schema/verifier-waivers-0.schema.json).
+[`verifier-waivers-0.schema.json`](https://verifiableformats.org/schema/verifier-waivers-0.schema.json).
 
 | Field  | What it is                                                                    |
 | ------ | ----------------------------------------------------------------------------- |
