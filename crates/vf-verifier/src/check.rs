@@ -13,9 +13,10 @@ use serde_json::Value;
 
 use crate::expr::{self, to_cel};
 use crate::library::Library;
-use crate::pack::Pack;
-use crate::report::{self, Problem, Report};
+use crate::pack::{CRITERIA, Pack};
+use crate::report::{self, Problem, Report, WaiversRef};
 use crate::rule::{Node, Selector, split_kind};
+use crate::waiver::{Waivers, waivable};
 
 /// The sentence of a problem with the packs of a check.
 const PACK_SAYS: &str = "A pack the check needs is missing or does not fit with the other packs.";
@@ -31,6 +32,7 @@ fn problem(pack: &str, code: &str, location: &str, says: &str, detail: Option<St
         location: location.to_owned(),
         says: says.to_owned(),
         detail,
+        waived: None,
     }
 }
 
@@ -58,11 +60,77 @@ fn push(problems: &mut Vec<Problem>, found: Problem) {
     }
 }
 
-/// Checks a file with the packs given, finding the packs it uses and the packs they depend on in `library`.
-pub(crate) fn run(text: &str, given: &[Pack], library: &Library) -> Report {
+/// What a check reads besides the file: the packs given, the library the rest are found in, the criteria of the
+/// wish and the person's waivers.
+pub(crate) struct Inputs<'a> {
+    pub given: &'a [Pack],
+    pub library: &'a Library,
+    pub criteria: Option<&'a Pack>,
+    pub waivers: Option<&'a Waivers>,
+}
+
+/// Checks a file with the packs given, finding the packs it uses and the packs they depend on in the library, then
+/// runs the criteria and applies the waivers.
+pub(crate) fn run(text: &str, inputs: &Inputs<'_>) -> Report {
+    let (mut report, set) = problems_of(text, inputs);
+    report.criteria = inputs.criteria.map(|criteria| criteria.sha256().to_owned());
+    if let Some(waivers) = inputs.waivers {
+        let packs: Vec<&Pack> = set.into_iter().chain(inputs.criteria).collect();
+        report.waivers = Some(judge(waivers, &packs, &mut report));
+        report.passed = report.problems.iter().all(|problem| problem.waived.is_some());
+    }
+    report
+}
+
+/// Refuses the waivers that name no rule of the check, or a rule that cannot be waived, and lists the waivers that
+/// matched no problem.
+fn judge(waivers: &Waivers, packs: &[&Pack], report: &mut Report) -> WaiversRef {
+    let mut unused = Vec::new();
+    for waiver in waivers.waivers() {
+        let rule = packs.iter().find_map(|pack| {
+            pack.rules()
+                .iter()
+                .find(|rule| rule.id == waiver.rule)
+                .map(|rule| (*pack, rule))
+        });
+        let refused = match rule {
+            None => Some(format!(
+                "{} is not a rule of the packs or criteria of the check",
+                waiver.rule
+            )),
+            Some((_, rule)) if !waivable(rule.strength) => Some(format!(
+                "{} is a {} rule, which nobody waives",
+                waiver.rule, rule.strength
+            )),
+            Some(_) => None,
+        };
+        if let Some(detail) = refused {
+            let pack = rule.map_or("waivers", |(pack, _)| pack.id());
+            push(
+                &mut report.problems,
+                problem(pack, report::WAIVER, &waiver.at, "A waiver is refused.", Some(detail)),
+            );
+        } else if !report
+            .problems
+            .iter()
+            .any(|problem| problem.waived.as_ref() == Some(waiver))
+        {
+            unused.push(waiver.clone());
+        }
+    }
+    WaiversRef {
+        sha256: waivers.sha256().to_owned(),
+        unused,
+    }
+}
+
+fn problems_of<'a>(text: &str, inputs: &Inputs<'a>) -> (Report, Vec<&'a Pack>) {
     let parsed: Result<Value, String> = serde_json::from_str(text).map_err(|error| error.to_string());
     let mut problems = Vec::new();
-    let set = resolve(given, library, parsed.as_ref().ok(), &mut problems);
+    let set = resolve(inputs.given, inputs.library, parsed.as_ref().ok(), &mut problems);
+    if let Some(criteria) = inputs.criteria {
+        fit_criteria(&set, criteria, &mut problems);
+    }
     let references = set.iter().map(|pack| pack.reference()).collect();
     let root = match &parsed {
         Ok(root) => root,
@@ -88,13 +156,54 @@ pub(crate) fn run(text: &str, given: &[Pack], library: &Library) -> Report {
                     )),
                 }
             }
-            return Report::new(text, references, problems);
+            return (Report::new(text, references, problems), set);
         }
     };
     if problems.is_empty() {
-        find(&set, root, &mut problems);
+        find(&set, inputs.criteria, inputs.waivers, root, &mut problems);
     }
-    Report::new(text, references, problems)
+    (Report::new(text, references, problems), set)
+}
+
+/// The criteria must fit the packs of the check: no pack takes their id, no code of theirs is a code of a pack, and
+/// every kind they target is declared by a pack of the check.
+fn fit_criteria(set: &[&Pack], criteria: &Pack, problems: &mut Vec<Problem>) {
+    if set.iter().any(|pack| pack.id() == CRITERIA) {
+        push(
+            problems,
+            pack_problem(CRITERIA, "", format!("a pack of the check has the id {CRITERIA}")),
+        );
+    }
+    for rule in criteria.rules() {
+        let owner = set.iter().find(|pack| {
+            pack.rules().iter().any(|theirs| theirs.id == rule.id)
+                || pack.shape.as_ref().is_some_and(|shape| shape.code == rule.id)
+        });
+        if let Some(owner) = owner {
+            push(
+                problems,
+                pack_problem(
+                    CRITERIA,
+                    "",
+                    format!("the code {} is also a code of {}", rule.id, owner.id()),
+                ),
+            );
+        }
+        if let Selector::Kind(kind) = &rule.selector {
+            let declared = split_kind(kind)
+                .is_some_and(|(id, name)| set.iter().any(|pack| pack.id() == id && pack.kinds.contains_key(name)));
+            if !declared {
+                push(
+                    problems,
+                    pack_problem(
+                        CRITERIA,
+                        "",
+                        format!("the criterion {} targets {kind}, which no pack declares", rule.id),
+                    ),
+                );
+            }
+        }
+    }
 }
 
 /// What every expression of a check reads besides its own names: the file as `root`, and every kind of the packs in
@@ -126,7 +235,7 @@ impl Base {
 }
 
 /// The shape, the kinds and the rules, gate after gate.
-fn find(set: &[&Pack], root: &Value, problems: &mut Vec<Problem>) {
+fn find(set: &[&Pack], criteria: Option<&Pack>, waivers: Option<&Waivers>, root: &Value, problems: &mut Vec<Problem>) {
     for pack in set {
         let Some(shape) = &pack.shape else { continue };
         let Some(file) = &shape.file else { continue };
@@ -174,12 +283,35 @@ fn find(set: &[&Pack], root: &Value, problems: &mut Vec<Problem>) {
     if !problems.is_empty() {
         return;
     }
-    let scopes = names(set, root, &base, problems);
+    let (visible, own) = names(set, root, &base, problems);
     for pack in set {
-        if let Some(names) = scopes.get(pack.id()) {
-            rules(pack, names, root, &base, &located, problems);
+        if let Some(names) = visible.get(pack.id()) {
+            rules(pack, names, root, &base, &located, waivers, problems);
         }
     }
+    if let Some(criteria) = criteria {
+        if own.len() == set.len() {
+            rules(criteria, &shared(&own), root, &base, &located, waivers, problems);
+        }
+    }
+}
+
+/// The names criteria read: every value and graph of every pack of the check, except a name two packs share.
+fn shared(own: &HashMap<String, Vec<(String, CelValue)>>) -> Vec<(String, CelValue)> {
+    let mut count: BTreeMap<&str, usize> = BTreeMap::new();
+    for names in own.values() {
+        for (name, _) in names {
+            *count.entry(name).or_default() += 1;
+        }
+    }
+    let mut names: Vec<(String, CelValue)> = own
+        .values()
+        .flatten()
+        .filter(|(name, _)| count[name.as_str()] == 1)
+        .cloned()
+        .collect();
+    names.sort_by(|a, b| a.0.cmp(&b.0));
+    names
 }
 
 /// The packs of a check: the packs given, then, pack after pack, the packs each uses in the file and the packs it
@@ -464,18 +596,13 @@ fn join<'a>(outer: &Node<'a>, inner: Node<'a>) -> Node<'a> {
 /// The names each pack's rules read: the values and graphs of the packs it depends on, then its own, computed after
 /// those packs. A pack whose names cannot be computed, or that depends on such a pack, has no entry, and its rules do
 /// not run.
-fn names(
-    set: &[&Pack],
-    root: &Value,
-    base: &Base,
-    problems: &mut Vec<Problem>,
-) -> HashMap<String, Vec<(String, CelValue)>> {
-    let mut own: HashMap<&str, Vec<(String, CelValue)>> = HashMap::new();
+fn names(set: &[&Pack], root: &Value, base: &Base, problems: &mut Vec<Problem>) -> (Scopes, Scopes) {
+    let mut own: Scopes = HashMap::new();
     let mut visible = HashMap::new();
     'packs: for pack in order(set).unwrap_or_default() {
         let mut names = Vec::new();
         for id in pack.depends.keys() {
-            match own.get(id.as_str()) {
+            match own.get(id) {
                 Some(theirs) => names.extend(theirs.iter().cloned()),
                 None => continue 'packs,
             }
@@ -516,11 +643,14 @@ fn names(
             }
         }
         names.extend(mine.iter().cloned());
-        own.insert(pack.id(), mine);
+        own.insert(pack.id().to_owned(), mine);
         visible.insert(pack.id().to_owned(), names);
     }
-    visible
+    (visible, own)
 }
+
+/// Names and their values, by pack id.
+type Scopes = HashMap<String, Vec<(String, CelValue)>>;
 
 /// Runs a pack's rules, phase after phase, a phase only when the pack's earlier phases found nothing.
 fn rules(
@@ -529,6 +659,7 @@ fn rules(
     root: &Value,
     base: &Base,
     located: &[(String, Node<'_>)],
+    waivers: Option<&Waivers>,
     problems: &mut Vec<Problem>,
 ) {
     let mut context = base.context();
@@ -565,6 +696,10 @@ fn rules(
                         location: node.pointer.clone(),
                         says: rule.says.clone(),
                         detail: None,
+                        waived: waivers
+                            .filter(|_| waivable(rule.strength))
+                            .and_then(|waivers| waivers.find(&rule.id, &node.pointer))
+                            .cloned(),
                     },
                     Ok(other) => expression_problem(
                         pack.id(),
@@ -578,7 +713,7 @@ fn rules(
                 push(&mut found, problem);
             }
         }
-        if !found.is_empty() {
+        if found.iter().any(|problem| problem.waived.is_none()) {
             break;
         }
     }

@@ -6,8 +6,11 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
+use crate::Check;
+use crate::criteria::Criteria;
 use crate::library::Library;
 use crate::pack::{Pack, PackError};
+use crate::waiver::Waivers;
 
 /// A list of files, each expected to pass or to have exactly some problem codes.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -29,6 +32,12 @@ pub struct Case {
     pub pack: Option<String>,
     /// The file, relative to the folder of the cases.
     pub file: String,
+    /// The criteria file to check it with, relative to the folder of the cases.
+    #[serde(default)]
+    pub criteria: Option<String>,
+    /// The waivers file to check it with, relative to the folder of the cases.
+    #[serde(default)]
+    pub waivers: Option<String>,
     /// Whether the file must pass.
     pub valid: bool,
     /// The exact problem codes an invalid file must have.
@@ -82,11 +91,11 @@ impl Cases {
     }
 
     /// Checks the file of each case, relative to `dir`, with the packs `packs_for` gives for it, finding the packs
-    /// they use or depend on in `library`.
+    /// they use or depend on in `library`, and with the case's criteria and waivers, if it names them.
     ///
     /// # Errors
     ///
-    /// When a file cannot be read or `packs_for` fails.
+    /// When a file, criteria or waivers cannot be read, or `packs_for` fails.
     pub fn run<'a>(
         &self,
         dir: &Path,
@@ -98,7 +107,24 @@ impl Cases {
             let path: PathBuf = dir.join(&case.file);
             let text = fs::read_to_string(&path)
                 .map_err(|error| PackError::new(path.display().to_string(), error.to_string()))?;
-            let report = crate::check_with(&text, packs_for(case)?, library);
+            let criteria = case
+                .criteria
+                .as_ref()
+                .map(|file| Criteria::load(dir.join(file)))
+                .transpose()?;
+            let waivers = case
+                .waivers
+                .as_ref()
+                .map(|file| Waivers::load(dir.join(file)))
+                .transpose()?;
+            let mut check = Check::new(packs_for(case)?).library(library);
+            if let Some(criteria) = &criteria {
+                check = check.criteria(criteria);
+            }
+            if let Some(waivers) = &waivers {
+                check = check.waivers(waivers);
+            }
+            let report = check.run(&text);
             outcomes.push(Outcome {
                 file: case.file.clone(),
                 expected: case.problems.iter().cloned().collect(),

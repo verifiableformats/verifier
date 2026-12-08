@@ -1,0 +1,11 @@
+{
+  "waivers": [
+    {
+      "rule": "wish.cheap",
+      "at": "/items/1",
+      "by": "Ana",
+      "why": "The special of the day costs more.",
+      "when": "2026-12-08"
+    }
+  ]
+}

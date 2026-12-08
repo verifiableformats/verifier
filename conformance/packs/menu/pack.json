@@ -1,0 +1,15 @@
+{
+  "id": "menu",
+  "version": "0.1.0",
+  "says": "Items with a price, a photo and a total.",
+  "phases": [
+    "items",
+    "totals"
+  ],
+  "values": [
+    {
+      "name": "item_count",
+      "is": "root.items.size()"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "waivers": [
+    {
+      "rule": "verifier.expression",
+      "at": "",
+      "by": "Ana",
+      "why": "The owner has no photo of this dish yet.",
+      "when": "2026-12-08"
+    }
+  ]
+}
