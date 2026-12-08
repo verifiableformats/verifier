@@ -41,7 +41,9 @@ MAY keep that specification's codes, as the VPF pack keeps `step.id`.
 | `practice` | The pack's maintainers, for everyone.    | The owner of the work, on record.    |
 | `desire`   | The person who approved it, in the plan. | The same person.                     |
 
-Version 0 of the engine reports the strength of every problem. Waivers come in a later version.
+Every problem reports the strength of its rule. A pack holds rules of strength `law`, `craft` and `practice`; rules of
+strength `desire` come only from the [criteria](./criteria) of a wish. How a person waives a rule is in
+[Waivers](./waivers).
 
 ## Targets
 

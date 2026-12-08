@@ -16,6 +16,7 @@
 
 mod cases;
 mod check;
+mod criteria;
 mod expr;
 mod functions;
 mod graph;
@@ -24,21 +25,102 @@ mod pack;
 mod report;
 mod rule;
 mod shape;
+mod waiver;
 
 pub use cases::{Case, Cases, Outcome};
+pub use criteria::Criteria;
 pub use library::Library;
 pub use pack::{PACK_SCHEMA, Pack, PackError, RULES_SCHEMA, Source};
-pub use report::{EXPRESSION, JSON, KIND, PACK, PackRef, Problem, Report, sarif};
+pub use report::{EXPRESSION, JSON, KIND, PACK, PackRef, Problem, Report, WAIVER, WaiversRef, sarif};
 pub use rule::{Rule, Strength};
+pub use waiver::{WAIVERS_SCHEMA, Waiver, Waivers, waivable};
 
 /// Checks a file, given as text, with the packs given, and reports every problem they find. A pack the file uses, or
 /// a pack depends on, is a problem, since there is no library to find it in: use [`check_with`] for those.
 pub fn check(text: &str, packs: &[Pack]) -> Report {
-    check::run(text, packs, &Library::default())
+    Check::new(packs).run(text)
 }
 
 /// Checks a file, given as text, with the packs given and every pack the file uses or they depend on, found in
 /// `library`, and reports every problem they find.
 pub fn check_with(text: &str, packs: &[Pack], library: &Library) -> Report {
-    check::run(text, packs, library)
+    Check::new(packs).library(library).run(text)
+}
+
+/// A check with everything it may read: the packs given, a library for the packs a file uses and the packs they
+/// depend on, the criteria of a wish, and a person's waivers.
+///
+/// ```no_run
+/// use vf_verifier::{Check, Criteria, Library, Pack, Waivers};
+///
+/// let packs = [Pack::load("packs/core")?];
+/// let library = Library::load("packs")?;
+/// let criteria = Criteria::load("criteria.json")?;
+/// let waivers = Waivers::load("waivers.json")?;
+/// let report = Check::new(&packs)
+///     .library(&library)
+///     .criteria(&criteria)
+///     .waivers(&waivers)
+///     .run(&std::fs::read_to_string("menu.vbf.json")?);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+#[derive(Clone, Copy, Debug)]
+pub struct Check<'a> {
+    packs: &'a [Pack],
+    library: Option<&'a Library>,
+    criteria: Option<&'a Criteria>,
+    waivers: Option<&'a Waivers>,
+}
+
+impl<'a> Check<'a> {
+    /// A check with these packs and nothing else.
+    pub fn new(packs: &'a [Pack]) -> Self {
+        Self {
+            packs,
+            library: None,
+            criteria: None,
+            waivers: None,
+        }
+    }
+
+    /// Finds the packs a file uses, and the packs they depend on, in this library.
+    #[must_use]
+    pub fn library(self, library: &'a Library) -> Self {
+        Self {
+            library: Some(library),
+            ..self
+        }
+    }
+
+    /// Runs the criteria of a wish beside the packs' rules.
+    #[must_use]
+    pub fn criteria(self, criteria: &'a Criteria) -> Self {
+        Self {
+            criteria: Some(criteria),
+            ..self
+        }
+    }
+
+    /// Accepts the problems these waivers name, where their rules may be waived.
+    #[must_use]
+    pub fn waivers(self, waivers: &'a Waivers) -> Self {
+        Self {
+            waivers: Some(waivers),
+            ..self
+        }
+    }
+
+    /// Checks a file, given as text.
+    pub fn run(&self, text: &str) -> Report {
+        let empty = Library::default();
+        check::run(
+            text,
+            &check::Inputs {
+                given: self.packs,
+                library: self.library.unwrap_or(&empty),
+                criteria: self.criteria.map(|criteria| &criteria.pack),
+                waivers: self.waivers,
+            },
+        )
+    }
 }

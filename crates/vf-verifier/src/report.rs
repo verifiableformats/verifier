@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::rule::Strength;
+use crate::waiver::Waiver;
 
 /// The code of a problem the engine itself reports when a rule, a value or a graph cannot be evaluated.
 pub const EXPRESSION: &str = "verifier.expression";
@@ -21,6 +22,10 @@ pub const PACK: &str = "verifier.pack";
 
 /// The code of a problem the engine reports when the file gives a node a kind that no pack in use declares.
 pub const KIND: &str = "verifier.kind";
+
+/// The code of a problem the engine reports when a waiver is refused: it names no rule of the check, or a rule of
+/// strength law or craft.
+pub const WAIVER: &str = "verifier.waiver";
 
 /// One thing a check found wrong.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -39,6 +44,9 @@ pub struct Problem {
     /// More about it, when there is more to say.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /// The waiver that accepts it at this place, when a person waived it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub waived: Option<Waiver>,
 }
 
 /// A pack a check used, pinned by version and digest.
@@ -61,10 +69,25 @@ pub struct Report {
     pub sha256: String,
     /// The packs used, in the order given.
     pub packs: Vec<PackRef>,
-    /// Whether the file passes: no problem.
+    /// The SHA-256 digest of the criteria file the check ran, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub criteria: Option<String>,
+    /// The waivers file the check read, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub waivers: Option<WaiversRef>,
+    /// Whether the file passes: every problem, if any, is waived.
     pub passed: bool,
-    /// Every problem, in the order found.
+    /// Every problem, waived or not, in the order found.
     pub problems: Vec<Problem>,
+}
+
+/// The waivers file a check read: its digest and the waivers that matched no problem.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct WaiversRef {
+    /// The SHA-256 digest of the file.
+    pub sha256: String,
+    /// The waivers that matched no problem of this file.
+    pub unused: Vec<Waiver>,
 }
 
 impl Report {
@@ -73,14 +96,20 @@ impl Report {
             verifier: env!("CARGO_PKG_VERSION").to_owned(),
             sha256: hex(&Sha256::digest(text.as_bytes())),
             packs,
-            passed: problems.is_empty(),
+            criteria: None,
+            waivers: None,
+            passed: problems.iter().all(|problem| problem.waived.is_some()),
             problems,
         }
     }
 
-    /// The codes of every problem, without repeats.
+    /// The codes of every problem that is not waived, without repeats.
     pub fn codes(&self) -> BTreeSet<String> {
-        self.problems.iter().map(|problem| problem.code.clone()).collect()
+        self.problems
+            .iter()
+            .filter(|problem| problem.waived.is_none())
+            .map(|problem| problem.code.clone())
+            .collect()
     }
 
     /// The report as pretty-printed JSON.
@@ -99,16 +128,21 @@ impl Report {
             .iter()
             .map(|pack| format!("{}@{}", pack.id, pack.version))
             .collect();
-        let mut text = if self.passed {
-            format!("{name}: passes ({})\n", packs.join(", "))
+        let waived = self.problems.iter().filter(|problem| problem.waived.is_some()).count();
+        let open = self.problems.len() - waived;
+        let mut summary = if self.passed {
+            "passes".to_owned()
         } else {
-            let count = self.problems.len();
-            format!(
-                "{name}: {count} problem{} ({})\n",
-                if count == 1 { "" } else { "s" },
-                packs.join(", ")
-            )
+            format!("{open} problem{}", if open == 1 { "" } else { "s" })
         };
+        if waived > 0 {
+            let _ = write!(summary, ", {waived} waived");
+        }
+        let mut inputs = packs.join(", ");
+        if self.criteria.is_some() {
+            inputs.push_str(", criteria");
+        }
+        let mut text = format!("{name}: {summary} ({inputs})\n");
         for problem in &self.problems {
             let at = if problem.location.is_empty() {
                 "the whole file"
@@ -119,7 +153,18 @@ impl Report {
             if let Some(detail) = &problem.detail {
                 let _ = write!(text, " ({detail})");
             }
+            if let Some(waiver) = &problem.waived {
+                let _ = write!(text, " Waived by {} on {}: {}", waiver.by, waiver.when, waiver.why);
+            }
             text.push('\n');
+        }
+        for waiver in self.waivers.iter().flat_map(|waivers| &waivers.unused) {
+            let at = if waiver.at.is_empty() {
+                "the whole file"
+            } else {
+                &waiver.at
+            };
+            let _ = writeln!(text, "  unused waiver: {} at {at}", waiver.rule);
         }
         text
     }
@@ -165,7 +210,7 @@ pub fn sarif(reports: &[(&str, &Report)]) -> Value {
             if let Some(strength) = problem.strength {
                 properties["strength"] = json!(strength);
             }
-            results.push(json!({
+            let mut result = json!({
                 "ruleId": problem.code,
                 "ruleIndex": indexes[&(problem.pack.clone(), problem.code.clone())],
                 "level": "error",
@@ -175,7 +220,16 @@ pub fn sarif(reports: &[(&str, &Report)]) -> Value {
                     "logicalLocations": [{ "fullyQualifiedName": problem.location, "kind": "element" }],
                 }],
                 "properties": properties,
-            }));
+            });
+            if let Some(waiver) = &problem.waived {
+                result["suppressions"] = json!([{
+                    "kind": "external",
+                    "status": "accepted",
+                    "justification": waiver.why,
+                    "properties": { "by": waiver.by, "when": waiver.when },
+                }]);
+            }
+            results.push(result);
         }
     }
     let packs: BTreeMap<String, &PackRef> = reports
@@ -232,7 +286,40 @@ mod tests {
             location: location.into(),
             says: "An item costs nothing.".into(),
             detail: None,
+            waived: None,
         }
+    }
+
+    #[test]
+    fn a_waived_problem_does_not_fail_the_file_and_shows_its_waiver() {
+        let mut waived = problem("food.item.photo", "/items/1");
+        waived.strength = Some(Strength::Practice);
+        waived.waived = Some(Waiver {
+            rule: "food.item.photo".into(),
+            at: "/items/1".into(),
+            by: "Ana".into(),
+            why: "No photo yet.".into(),
+            when: "2026-12-08".into(),
+        });
+        let passed = report(vec![waived.clone()]);
+        assert!(passed.passed);
+        assert_eq!(passed.codes(), BTreeSet::new());
+        assert_eq!(
+            passed.to_text("menu.json"),
+            "menu.json: passes, 1 waived (food@0.1.0)\n  food.item.photo at /items/1: An item costs nothing. Waived by Ana on 2026-12-08: No photo yet.\n"
+        );
+        let failed = report(vec![waived, problem("food.item.price", "/items/2")]);
+        assert!(!failed.passed);
+        assert!(
+            failed
+                .to_text("menu.json")
+                .starts_with("menu.json: 1 problem, 1 waived (food@0.1.0)\n")
+        );
+        let log = sarif(&[("menu.json", &failed)]);
+        let results = &log["runs"][0]["results"];
+        assert_eq!(results[0]["suppressions"][0]["kind"], "external");
+        assert_eq!(results[0]["suppressions"][0]["justification"], "No photo yet.");
+        assert!(results[1].get("suppressions").is_none());
     }
 
     #[test]

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "wish.cheap",
+    "strength": "desire",
+    "target": "/items/*",
+    "check": "self.price <= 20",
+    "says": "An item costs more than 20.",
+    "origin": "the owner's wish, 2026-12-08"
+  }
+]

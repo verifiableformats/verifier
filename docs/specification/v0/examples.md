@@ -36,7 +36,8 @@ depends on in the library folder, and ends with 0 only when every case gives wha
 every change.
 
 A suite of many packs, such as a format's conformance cases, uses the same file. Each case MAY name the `pack` to check
-its file with, and its `file` is relative to the folder of `cases.json`. `verify test cases.json --packs <folder>` runs
+its file with, and the `criteria` and `waivers` files to check it with; every path is relative to the folder of
+`cases.json`. `verify test cases.json --packs <folder>` runs
 it, with that folder as the library as well.
 
 ## When practice finds a failure

@@ -575,6 +575,142 @@
         "verifier.pack"
       ],
       "note": "The uses field is a list of id@version."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/all-good.json",
+      "valid": true,
+      "note": "Every rule holds."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/practice.json",
+      "valid": false,
+      "problems": [
+        "menu.photo"
+      ],
+      "note": "A practice rule that is not waived is a problem."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/practice-waived.json",
+      "waivers": "files/menu/practice-waived.waivers.json",
+      "valid": true,
+      "note": "A practice rule waived at its place is not a problem."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/waiver-elsewhere.json",
+      "waivers": "files/menu/waiver-elsewhere.waivers.json",
+      "valid": false,
+      "problems": [
+        "menu.photo"
+      ],
+      "note": "A waiver holds only at the place it names."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/waiver-unused.json",
+      "waivers": "files/menu/waiver-unused.waivers.json",
+      "valid": true,
+      "note": "A waiver that matches no problem changes nothing."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/craft-waived.json",
+      "waivers": "files/menu/craft-waived.waivers.json",
+      "valid": false,
+      "problems": [
+        "menu.price",
+        "verifier.waiver"
+      ],
+      "note": "A craft rule cannot be waived: the waiver is refused and the problem stays."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/law-waived.json",
+      "waivers": "files/menu/law-waived.waivers.json",
+      "valid": false,
+      "problems": [
+        "verifier.waiver"
+      ],
+      "note": "A law rule cannot be waived, even where it holds."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/unknown-rule.json",
+      "waivers": "files/menu/unknown-rule.waivers.json",
+      "valid": false,
+      "problems": [
+        "verifier.waiver"
+      ],
+      "note": "A waiver names a rule of a pack in the check."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/engine-code.json",
+      "waivers": "files/menu/engine-code.waivers.json",
+      "valid": false,
+      "problems": [
+        "verifier.waiver"
+      ],
+      "note": "A problem of the engine cannot be waived."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/waived-then-next-phase.json",
+      "waivers": "files/menu/waived-then-next-phase.waivers.json",
+      "valid": false,
+      "problems": [
+        "menu.total"
+      ],
+      "note": "A waived problem does not stop the next phase."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/wish-met.json",
+      "criteria": "files/menu/wish-met.criteria.json",
+      "valid": true,
+      "note": "The criteria of a wish hold."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/wish-unmet.json",
+      "criteria": "files/menu/wish-unmet.criteria.json",
+      "valid": false,
+      "problems": [
+        "wish.cheap"
+      ],
+      "note": "A criterion of the wish reads the file and the packs' values."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/wish-waived.json",
+      "criteria": "files/menu/wish-waived.criteria.json",
+      "waivers": "files/menu/wish-waived.waivers.json",
+      "valid": true,
+      "note": "The person who gave a wish may waive it at one place."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/wish-clash.json",
+      "criteria": "files/menu/wish-clash.criteria.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "A criterion may not take the code of a rule of a pack."
+    },
+    {
+      "pack": "menu",
+      "file": "files/menu/wish-after-shape.json",
+      "criteria": "files/menu/wish-after-shape.criteria.json",
+      "valid": false,
+      "problems": [
+        "menu.price",
+        "wish.any"
+      ],
+      "note": "Criteria run beside the packs' rules."
     }
   ]
 }

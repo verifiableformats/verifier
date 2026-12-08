@@ -1,0 +1,11 @@
+{
+  "waivers": [
+    {
+      "rule": "menu.price",
+      "at": "/items/0",
+      "by": "Ana",
+      "why": "The owner has no photo of this dish yet.",
+      "when": "2026-12-08"
+    }
+  ]
+}

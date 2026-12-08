@@ -113,6 +113,69 @@ fn test_pack_finds_dependencies_in_the_library() {
 }
 
 #[test]
+fn check_runs_criteria_and_applies_waivers() {
+    let file = "conformance/files/menu/wish-waived.json";
+    let output = verify(&[
+        "check",
+        file,
+        "--pack",
+        "conformance/packs/menu",
+        "--criteria",
+        "conformance/files/menu/wish-waived.criteria.json",
+        "--waivers",
+        "conformance/files/menu/wish-waived.waivers.json",
+    ]);
+    assert_eq!(output.status.code(), Some(0), "{}", stdout(&output));
+    assert!(
+        stdout(&output).starts_with(&format!("{file}: passes, 1 waived (menu@0.1.0, criteria)\n")),
+        "{}",
+        stdout(&output)
+    );
+
+    let unwaived = verify(&[
+        "check",
+        file,
+        "--pack",
+        "conformance/packs/menu",
+        "--criteria",
+        "conformance/files/menu/wish-waived.criteria.json",
+    ]);
+    assert_eq!(unwaived.status.code(), Some(1));
+}
+
+#[test]
+fn check_as_criteria_or_waivers_reads_the_file_itself() {
+    let criteria = verify(&[
+        "check",
+        "conformance/files/menu/wish-met.criteria.json",
+        "--as",
+        "criteria",
+    ]);
+    assert_eq!(criteria.status.code(), Some(0));
+    assert_eq!(
+        stdout(&criteria),
+        "conformance/files/menu/wish-met.criteria.json: valid, 2 criteria\n"
+    );
+    let not_criteria = verify(&["check", "conformance/packs/menu/rules.json", "--as", "criteria"]);
+    assert_eq!(not_criteria.status.code(), Some(1));
+    assert!(
+        stdout(&not_criteria).contains("not valid: the rule menu.price is craft"),
+        "{}",
+        stdout(&not_criteria)
+    );
+    let waivers = verify(&[
+        "check",
+        "conformance/files/menu/practice-waived.waivers.json",
+        "--as",
+        "waivers",
+    ]);
+    assert_eq!(
+        stdout(&waivers),
+        "conformance/files/menu/practice-waived.waivers.json: valid, 1 waiver\n"
+    );
+}
+
+#[test]
 fn explain_says_what_a_code_means() {
     let output = verify(&["explain", "file.invalid", "--pack", "packs/vpf"]);
     assert_eq!(output.status.code(), Some(0));

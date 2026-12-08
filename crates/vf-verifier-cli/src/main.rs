@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand, ValueEnum};
-use vf_verifier::{Cases, Library, Outcome, Pack, PackError, Report, check_with, sarif};
+use vf_verifier::{Cases, Check, Criteria, Library, Outcome, Pack, PackError, Report, Waivers, sarif};
 
 #[derive(Parser)]
 #[command(
@@ -30,11 +30,20 @@ enum Command {
         #[arg(required = true)]
         files: Vec<PathBuf>,
         /// A pack folder to check with; give it once per pack.
-        #[arg(long = "pack", required = true)]
+        #[arg(long = "pack", required_unless_present = "as_kind")]
         packs: Vec<PathBuf>,
         /// The folder of packs where the packs a file uses, and the packs they depend on, are found.
         #[arg(long = "packs")]
         library: Option<PathBuf>,
+        /// The criteria of the wish, as a rules file of desires, to run beside the packs' rules.
+        #[arg(long)]
+        criteria: Option<PathBuf>,
+        /// The person's waivers of practice and desire rules at places of the file.
+        #[arg(long)]
+        waivers: Option<PathBuf>,
+        /// Check that the files are themselves criteria or waivers files, instead of checking them with packs.
+        #[arg(long = "as", value_enum, id = "as_kind", conflicts_with_all = ["packs", "library", "criteria", "waivers"])]
+        as_kind: Option<As>,
         /// How to print the result.
         #[arg(long, value_enum, default_value_t = Format::Text)]
         format: Format,
@@ -74,6 +83,14 @@ enum Command {
 }
 
 #[derive(Clone, Copy, ValueEnum)]
+enum As {
+    /// A criteria file: a rules file whose every rule is a desire.
+    Criteria,
+    /// A waivers file.
+    Waivers,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
 enum Format {
     /// Plain words.
     Text,
@@ -97,11 +114,29 @@ fn main() -> ExitCode {
     let result = match cli.command {
         Command::Check {
             files,
+            as_kind: Some(kind),
+            ..
+        } => Ok(run_as(&files, kind)),
+        Command::Check {
+            files,
             packs,
             library,
+            criteria,
+            waivers,
             format,
             sarif,
-        } => run_check(&files, &packs, library.as_deref(), format, sarif.as_deref()),
+            as_kind: None,
+        } => run_check(
+            &files,
+            &Given {
+                packs: &packs,
+                library: library.as_deref(),
+                criteria: criteria.as_deref(),
+                waivers: waivers.as_deref(),
+            },
+            format,
+            sarif.as_deref(),
+        ),
         Command::TestPack { dirs, library } => run_test_pack(&dirs, library.as_deref()),
         Command::Test {
             cases,
@@ -130,19 +165,55 @@ fn load_library(dir: Option<&Path>) -> Result<Library, Failure> {
     dir.map_or_else(|| Ok(Library::default()), |dir| Ok(Library::load(dir)?))
 }
 
-fn run_check(
-    files: &[PathBuf],
-    dirs: &[PathBuf],
-    library: Option<&Path>,
-    format: Format,
-    sarif_path: Option<&Path>,
-) -> Result<bool, Failure> {
-    let packs = load_packs(dirs)?;
-    let library = load_library(library)?;
+/// What `verify check` checks files with.
+struct Given<'a> {
+    packs: &'a [PathBuf],
+    library: Option<&'a Path>,
+    criteria: Option<&'a Path>,
+    waivers: Option<&'a Path>,
+}
+
+fn run_as(files: &[PathBuf], kind: As) -> bool {
+    let mut passed = true;
+    for file in files {
+        let name = file.display();
+        let read = match kind {
+            As::Criteria => Criteria::load(file).map(|criteria| {
+                let count = criteria.rules().len();
+                format!("{count} criteri{}", if count == 1 { "on" } else { "a" })
+            }),
+            As::Waivers => Waivers::load(file).map(|waivers| {
+                let count = waivers.waivers().len();
+                format!("{count} waiver{}", if count == 1 { "" } else { "s" })
+            }),
+        };
+        match read {
+            Ok(what) => println!("{name}: valid, {what}"),
+            Err(error) => {
+                println!("{name}: not valid: {}", error.message);
+                passed = false;
+            }
+        }
+    }
+    passed
+}
+
+fn run_check(files: &[PathBuf], given: &Given<'_>, format: Format, sarif_path: Option<&Path>) -> Result<bool, Failure> {
+    let packs = load_packs(given.packs)?;
+    let library = load_library(given.library)?;
+    let criteria = given.criteria.map(Criteria::load).transpose()?;
+    let waivers = given.waivers.map(Waivers::load).transpose()?;
+    let mut check = Check::new(&packs).library(&library);
+    if let Some(criteria) = &criteria {
+        check = check.criteria(criteria);
+    }
+    if let Some(waivers) = &waivers {
+        check = check.waivers(waivers);
+    }
     let mut reports: Vec<(String, Report)> = Vec::with_capacity(files.len());
     for file in files {
         let text = fs::read_to_string(file).map_err(|error| Failure(format!("{}: {error}", file.display())))?;
-        reports.push((file.display().to_string(), check_with(&text, &packs, &library)));
+        reports.push((file.display().to_string(), check.run(&text)));
     }
     let named: Vec<(&str, &Report)> = reports.iter().map(|(name, report)| (name.as_str(), report)).collect();
     let log = || serde_json::to_string_pretty(&sarif(&named)).expect("a SARIF log serializes");

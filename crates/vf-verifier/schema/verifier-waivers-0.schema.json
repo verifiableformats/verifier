@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verifiableformats.org/schema/verifier-waivers-0.schema.json",
+  "title": "Verifier waivers, version 0",
+  "description": "A waivers file: a person's record that rules of strength practice or desire do not hold at some places of their work, with who decided, why and when. It lives with the work, never in a pack.",
+  "type": "object",
+  "required": [
+    "waivers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "waivers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "at",
+          "by",
+          "why",
+          "when"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "rule": {
+            "description": "The code of the rule waived.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+            "maxLength": 128
+          },
+          "at": {
+            "description": "The place, as a JSON Pointer; the empty text is the whole file.",
+            "type": "string",
+            "pattern": "^(/[^/]*)*$"
+          },
+          "by": {
+            "description": "Who waived it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "description": "Why, in plain words.",
+            "type": "string",
+            "minLength": 1
+          },
+          "when": {
+            "description": "The day it was waived.",
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        }
+      }
+    }
+  }
+}

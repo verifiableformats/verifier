@@ -1,0 +1,18 @@
+[
+  {
+    "id": "wish.few",
+    "strength": "desire",
+    "target": "",
+    "check": "item_count <= 3",
+    "says": "The menu has more than 3 items.",
+    "origin": "the owner's wish, 2026-12-08"
+  },
+  {
+    "id": "wish.cheap",
+    "strength": "desire",
+    "target": "/items/*",
+    "check": "self.price <= 20",
+    "says": "An item costs more than 20.",
+    "origin": "the owner's wish, 2026-12-08"
+  }
+]

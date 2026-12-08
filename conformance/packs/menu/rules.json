@@ -1,0 +1,38 @@
+[
+  {
+    "id": "menu.price",
+    "strength": "craft",
+    "target": "/items/*",
+    "phase": "items",
+    "check": "self.price > 0",
+    "says": "An item costs nothing.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "menu.photo",
+    "strength": "practice",
+    "target": "/items/*",
+    "phase": "items",
+    "check": "has(self.photo)",
+    "says": "An item has no photo.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "menu.allergens",
+    "strength": "law",
+    "target": "/items/*",
+    "phase": "items",
+    "check": "has(self.allergens)",
+    "says": "An item does not list its allergens.",
+    "origin": "verifier conformance"
+  },
+  {
+    "id": "menu.total",
+    "strength": "craft",
+    "target": "",
+    "phase": "totals",
+    "check": "root.total == sum(root.items.map(i, i.price))",
+    "says": "The total is not the sum of the prices.",
+    "origin": "verifier conformance"
+  }
+]

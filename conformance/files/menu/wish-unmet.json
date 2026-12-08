@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "name": "Soup",
+      "price": 10,
+      "photo": "soup.jpg",
+      "allergens": []
+    },
+    {
+      "name": "Soup",
+      "price": 30,
+      "photo": "soup.jpg",
+      "allergens": []
+    }
+  ],
+  "total": 40
+}

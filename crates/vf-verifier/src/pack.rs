@@ -35,6 +35,9 @@ static RULES_SHAPE: LazyLock<Shape> = LazyLock::new(|| {
 
 const DEFAULT_PHASE: &str = "rules";
 
+/// The id under which a check reports the criteria of a wish, and their only phase.
+pub(crate) const CRITERIA: &str = "criteria";
+
 /// Why a pack, or its examples, could not be read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PackError {
@@ -323,12 +326,7 @@ impl Pack {
             .unwrap_or_else(|| vec![DEFAULT_PHASE.to_owned()]);
         let (values, graphs) = values_and_graphs(&manifest)?;
         let rules = compile_rules(entries, &phases)?;
-        for rule in &rules {
-            if let Selector::Kind(kind) = &rule.selector {
-                known(kind, &format!("the rule {}", rule.id))
-                    .map_err(|error| PackError::new("rules.json", error.message))?;
-            }
-        }
+        check_rules(&manifest, &rules)?;
 
         let mut digest = Sha256::new();
         for name in read {
@@ -353,6 +351,42 @@ impl Pack {
             phases,
             values,
             graphs,
+            rules,
+        })
+    }
+
+    /// A pack made of the rules of a criteria file: every rule a desire, in one phase, reading the values and graphs
+    /// of the packs of the check.
+    pub(crate) fn criteria(bytes: &[u8]) -> Result<Self, PackError> {
+        let value = parse("criteria", bytes)?;
+        meets("criteria", &value, &RULES_SHAPE)?;
+        let entries: Vec<RuleEntry> =
+            serde_json::from_value(value).map_err(|error| PackError::new("criteria", error.to_string()))?;
+        if let Some(entry) = entries.iter().find(|entry| entry.strength != Strength::Desire) {
+            return Err(PackError::new(
+                "criteria",
+                format!(
+                    "the rule {} is {}, but every criterion is a desire",
+                    entry.id, entry.strength
+                ),
+            ));
+        }
+        let phases = vec![CRITERIA.to_owned()];
+        let rules = compile_rules(entries, &phases).map_err(|error| PackError::new("criteria", error.message))?;
+        Ok(Self {
+            id: CRITERIA.to_owned(),
+            version: "0.0.0".to_owned(),
+            says: "The criteria of the wish the person approved.".to_owned(),
+            source: None,
+            sha256: report::hex(&Sha256::digest(bytes)),
+            depends: BTreeMap::new(),
+            uses: None,
+            shape: None,
+            kinds: BTreeMap::new(),
+            locators: Vec::new(),
+            phases,
+            values: Vec::new(),
+            graphs: Vec::new(),
             rules,
         })
     }
@@ -470,6 +504,23 @@ impl Pack {
         }
         cases.run(&examples, library, |_| Ok(std::slice::from_ref(self)))
     }
+}
+
+/// A pack holds no desire, and its rules target only kinds it knows.
+fn check_rules(manifest: &Manifest, rules: &[Rule]) -> Result<(), PackError> {
+    for rule in rules {
+        if rule.strength == Strength::Desire {
+            return Err(PackError::new(
+                "rules.json",
+                format!("the rule {} is a desire, which only a criteria file holds", rule.id),
+            ));
+        }
+        if let Selector::Kind(kind) = &rule.selector {
+            known_kind(manifest, kind, &format!("the rule {}", rule.id))
+                .map_err(|error| PackError::new("rules.json", error.message))?;
+        }
+    }
+    Ok(())
 }
 
 /// A kind a pack names must be one of its own or belong to a pack it depends on.
@@ -697,6 +748,25 @@ mod tests {
         let mut inside = pack.clone();
         inside["locate"][0]["in"] = json!("food:Dish");
         assert!(error(&inside, &json!([])).contains("the locator 0 names the kind food:Dish"));
+    }
+
+    #[test]
+    fn a_pack_holds_no_desire_and_criteria_hold_only_desires() {
+        let pack = json!({"id": "p", "version": "0.1.0", "says": "x"});
+        let mut wish = rule("p.a");
+        wish["strength"] = json!("desire");
+        assert_eq!(
+            error(&pack, &json!([wish.clone()])),
+            "rules.json: the rule p.a is a desire, which only a criteria file holds"
+        );
+        let criteria = Pack::criteria(json!([wish]).to_string().as_bytes()).unwrap();
+        assert_eq!(criteria.id(), CRITERIA);
+        assert_eq!(criteria.rules()[0].phase, CRITERIA);
+        let craft = Pack::criteria(json!([rule("wish.a")]).to_string().as_bytes()).unwrap_err();
+        assert_eq!(
+            craft.to_string(),
+            "criteria: the rule wish.a is craft, but every criterion is a desire"
+        );
     }
 
     #[test]
