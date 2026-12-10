@@ -195,3 +195,62 @@ fn a_pack_that_cannot_be_read_ends_with_2() {
             .starts_with("verify: conformance/files: ")
     );
 }
+
+#[test]
+fn check_refuses_a_folder_of_packs_that_differs_from_its_lock() {
+    let folder = tempfile::tempdir().unwrap();
+    let drinks = folder.path().join("drinks@0.1.0");
+    std::fs::create_dir(&drinks).unwrap();
+    for file in ["pack.json", "rules.json", "Drink.schema.json"] {
+        std::fs::copy(
+            repository().join("conformance/packs/drinks").join(file),
+            drinks.join(file),
+        )
+        .unwrap();
+    }
+    let lock = |sha256: &str| {
+        format!(
+            r#"{{"packs": [{{"id": "drinks", "version": "0.1.0", "repository": "verifiableformats/drinks",
+                "commit": "{commit}", "url": "https://example.org/drinks.tar.gz", "archive": "{archive}",
+                "sha256": "{sha256}", "builder": "https://github.com/verifiableformats/drinks/.github/workflows/r.yml"}}]}}"#,
+            commit = "a".repeat(40),
+            archive = "b".repeat(64),
+        )
+    };
+    let file = "conformance/files/forms/good.json";
+    let library = folder.path().to_str().unwrap();
+    let run = || verify(&["check", file, "--pack", "conformance/packs/forms", "--packs", library]);
+
+    std::fs::write(folder.path().join("packs.lock"), lock(&"0".repeat(64))).unwrap();
+    let changed = run();
+    assert_eq!(changed.status.code(), Some(2));
+    let said = String::from_utf8(changed.stderr).unwrap();
+    assert!(said.contains("drinks@0.1.0 changed since it was fetched"), "{said}");
+
+    let digest = vf_verifier::Pack::load(&drinks).unwrap().sha256().to_owned();
+    std::fs::write(folder.path().join("packs.lock"), lock(&digest)).unwrap();
+    let locked = run();
+    let said = String::from_utf8(locked.stderr).unwrap();
+    assert!(!said.contains("packs.lock"), "{said}");
+}
+
+#[test]
+fn fetch_needs_a_pack_or_a_file() {
+    let output = verify(&["fetch", "--into", "unused"]);
+    assert_eq!(output.status.code(), Some(2));
+    let output = verify(&[
+        "fetch",
+        "--use",
+        "food",
+        "--into",
+        "unused",
+        "--catalog",
+        "missing.json",
+    ]);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(
+        String::from_utf8(output.stderr)
+            .unwrap()
+            .contains("food is not id@version")
+    );
+}
