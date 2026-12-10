@@ -388,6 +388,21 @@ fn resolve<'a>(
     set
 }
 
+/// The packs a format pack's `uses` field names in a file, as id and version.
+pub(crate) fn uses_of(text: &str, pack: &Pack) -> Result<Vec<(String, String)>, String> {
+    let root: Value = serde_json::from_str(text).map_err(|error| format!("not JSON: {error}"))?;
+    let mut problems = Vec::new();
+    let asked = uses(pack, Some(&root), &mut problems);
+    match problems.into_iter().next() {
+        Some(problem) => Err(format!(
+            "at {:?}: {}",
+            problem.location,
+            problem.detail.unwrap_or(problem.says)
+        )),
+        None => Ok(asked.into_iter().map(|(id, version, _)| (id, version)).collect()),
+    }
+}
+
 /// The packs a pack's `uses` field names in the file, as id, version and location.
 fn uses(pack: &Pack, root: Option<&Value>, problems: &mut Vec<Problem>) -> Vec<(String, String, String)> {
     let (Some(at), Some(root)) = (&pack.uses, root) else {

@@ -15,12 +15,14 @@
 //! ```
 
 mod cases;
+mod catalog;
 mod check;
 mod criteria;
 mod expr;
 mod functions;
 mod graph;
 mod library;
+mod lock;
 mod pack;
 mod report;
 mod rule;
@@ -28,8 +30,10 @@ mod shape;
 mod waiver;
 
 pub use cases::{Case, Cases, Outcome};
+pub use catalog::{CATALOG_SCHEMA, Catalog, Entry};
 pub use criteria::Criteria;
 pub use library::Library;
+pub use lock::{LOCK_FILE, LOCK_SCHEMA, Lock, Locked};
 pub use pack::{Layer, PACK_SCHEMA, Pack, PackError, RULES_SCHEMA, Source};
 pub use report::{EXPRESSION, JSON, KIND, PACK, PackRef, Problem, Report, WAIVER, WaiversRef, sarif};
 pub use rule::{Rule, Strength};
@@ -45,6 +49,16 @@ pub fn check(text: &str, packs: &[Pack]) -> Report {
 /// `library`, and reports every problem they find.
 pub fn check_with(text: &str, packs: &[Pack], library: &Library) -> Report {
     Check::new(packs).library(library).run(text)
+}
+
+/// The packs a file uses, as id and version, read from the field its format pack's `uses` names. A file whose format
+/// pack names no such field uses no pack.
+///
+/// # Errors
+///
+/// When the text is not JSON, the field is not a list, or an entry of it is not `id@version`.
+pub fn uses(text: &str, pack: &Pack) -> Result<Vec<(String, String)>, String> {
+    check::uses_of(text, pack)
 }
 
 /// A check with everything it may read: the packs given, a library for the packs a file uses and the packs they

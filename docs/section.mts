@@ -9,6 +9,8 @@ export default {
     "The verifier is one deterministic engine that checks any file against packs of rules, and says what does not hold, where and why.",
   repository: "verifiableformats/verifier",
   schemas: [
+    "schema/verifier-catalog-0.schema.json",
+    "schema/verifier-lock-0.schema.json",
     "schema/verifier-pack-0.schema.json",
     "schema/verifier-rules-0.schema.json",
     "schema/verifier-waivers-0.schema.json",
