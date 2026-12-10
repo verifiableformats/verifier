@@ -22,6 +22,7 @@ verify check plan.vpf.json --pack packs/vpf --sarif report.sarif
 verify check menu.json --pack packs/core --packs packs # find the packs the file uses in packs/
 verify check menu.json --pack packs/core --packs packs --criteria criteria.json --waivers waivers.json
 verify check criteria.json --as criteria              # is it a valid criteria file?
+verify fetch menu.json --pack packs/core --into .packs # fetch, prove and lock the packs the file uses
 verify test-pack packs/vpf                             # run a pack's own examples
 verify explain step.when --pack packs/vpf              # what a problem code means
 ```

@@ -40,6 +40,7 @@ export default {
           { text: "Criteria", link: "specification/v0/criteria" },
           { text: "Waivers", link: "specification/v0/waivers" },
           { text: "Examples", link: "specification/v0/examples" },
+          { text: "Catalog and fetch", link: "specification/v0/fetch" },
           { text: "Report", link: "specification/v0/report" },
         ],
       },

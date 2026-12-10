@@ -42,15 +42,16 @@ waived.
 
 ## Parts of this specification
 
-| Part                          | What it says                                               |
-| ----------------------------- | ---------------------------------------------------------- |
-| [Packs](./packs)              | The folder of a pack and its `pack.json`.                  |
-| [Rules](./rules)              | The rules file, targets and what a check may read.         |
-| [Functions](./functions)      | The functions the verifier adds to CEL.                    |
-| [Criteria](./criteria)        | The rules of one wish, and the verifier in a VPF plan.     |
-| [Waivers](./waivers)          | A person's record that a rule does not hold at one place.  |
-| [Examples](./examples)        | How a pack proves itself with files that pass and fail.    |
-| [Report](./report)            | Problems, codes, the SARIF profile and plain words.        |
+| Part                         | What it says                                                   |
+| ---------------------------- | -------------------------------------------------------------- |
+| [Packs](./packs)             | The folder of a pack and its `pack.json`.                      |
+| [Rules](./rules)             | The rules file, targets and what a check may read.             |
+| [Functions](./functions)     | The functions the verifier adds to CEL.                        |
+| [Criteria](./criteria)       | The rules of one wish, and the verifier in a VPF plan.         |
+| [Waivers](./waivers)         | A person's record that a rule does not hold at one place.      |
+| [Examples](./examples)       | How a pack proves itself with files that pass and fail.        |
+| [Catalog and fetch](./fetch) | Where packs are published, and how a folder of them is locked. |
+| [Report](./report)           | Problems, codes, the SARIF profile and plain words.            |
 
 ## Terms
 
@@ -58,6 +59,7 @@ waived.
 - **Pack**: a folder with the knowledge of a domain as data.
 - **Kind**: a sort of node a pack knows, such as a dish of a menu, written `pack:Kind`.
 - **Library**: the packs a check may take the packs it needs from.
+- **Catalog**: the list of published packs, each version with its archive, digest and provenance.
 - **Criteria**: the rules of one wish, all of strength `desire`, approved by the person.
 - **Waiver**: a person's record that a `practice` or `desire` rule does not hold at one place.
 - **Rule**: a check with an id, a strength, a target and a sentence.
