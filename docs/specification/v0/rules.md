@@ -30,7 +30,8 @@ This version may still change before it is published.
 | `origin`   | yes      | Where the rule comes from: a specification, a law, or the failure it follows.   |
 
 Ids are unique in a pack. An id SHOULD start with the pack id and a dot; a pack written from another specification
-MAY keep that specification's codes, as the VPF pack keeps `step.id`.
+MAY keep that specification's codes, as the VPF pack keeps `step.id`. The id of every rule of a community pack MUST
+start with the pack id and a dot (see [Ids](./packs#ids)).
 
 ## Strengths
 

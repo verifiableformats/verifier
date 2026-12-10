@@ -15,8 +15,17 @@
       "type": "string"
     },
     "id": {
-      "description": "The pack's name. It never changes once published.",
+      "description": "The pack's name. It never changes once published. An official pack's id is one word; a community pack's id is its publisher, a dot and one word, as maria.sushi.",
       "$ref": "#/$defs/id"
+    },
+    "layer": {
+      "description": "Where the pack stands: core, interface, domain or country. A pack depends only on packs of its own layer or a lower one.",
+      "enum": [
+        "core",
+        "interface",
+        "domain",
+        "country"
+      ]
     },
     "version": {
       "description": "The pack's version, in Semantic Versioning.",
@@ -190,17 +199,17 @@
   "$defs": {
     "id": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "pattern": "^([a-z0-9]+(-[a-z0-9]+)*\\.)?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
       "maxLength": 64
     },
     "version": {
       "type": "string",
-      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+      "pattern": "^(0|[1, -9][0, -9]*)\\.(0|[1, -9][0, -9]*)\\.(0|[1, -9][0, -9]*)(-[0-9A-Za-z.-]+)?$"
     },
     "kind": {
       "description": "A kind of a pack: the pack id, a colon and the kind's name.",
       "type": "string",
-      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*:[A-Z][A-Za-z0-9]*$"
+      "pattern": "^([a-z0-9]+(-[a-z0-9]+)*\\.)?[a-z][a-z0-9]*(-[a-z0-9]+)*:[A-Z][A-Za-z0-9]*$"
     },
     "name": {
       "type": "string",

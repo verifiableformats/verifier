@@ -1,0 +1,9 @@
+{
+  "id": "upside",
+  "version": "0.1.0",
+  "says": "A core pack that depends on a domain pack.",
+  "layer": "core",
+  "depends": {
+    "dishes": "0.2.0"
+  }
+}

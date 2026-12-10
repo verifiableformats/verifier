@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verifiableformats.org/schema/verifier-lock-0.schema.json",
+  "title": "Verifier packs lock, version 0",
+  "description": "The packs.lock file that verify fetch writes beside the packs it fetched: each pack's version, where it came from, the digest of its archive, the digest of its files as the engine reads them and who built it. A check of that folder refuses a pack that differs from it.",
+  "type": "object",
+  "required": [
+    "packs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/locked"
+      }
+    }
+  },
+  "$defs": {
+    "locked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "repository",
+        "commit",
+        "url",
+        "archive",
+        "sha256",
+        "builder"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^([a-z0-9]+(-[a-z0-9]+)*\\.)?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1, -9][0, -9]*)\\.(0|[1, -9][0, -9]*)\\.(0|[1, -9][0, -9]*)(-[0-9A-Za-z.-]+)?$"
+        },
+        "repository": {
+          "description": "The GitHub repository, as owner/name.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"
+        },
+        "commit": {
+          "description": "The full commit the archive was built from.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "url": {
+          "description": "Where the archive is: an https address.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "archive": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "The SHA-256 digest of the archive fetched."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "The digest of the pack's files as the engine reads them: the sha256 a report gives for the pack."
+        },
+        "builder": {
+          "description": "The workflow that built the archive and attested it, as its signing certificate names it.",
+          "type": "string",
+          "pattern": "^https://"
+        }
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
+use crate::lock::{LOCK_FILE, Lock};
 use crate::pack::{Pack, PackError};
 
 /// Packs by id and version. A check takes from it every pack the file uses and every pack those depend on.
@@ -14,11 +15,13 @@ pub struct Library {
 
 impl Library {
     /// Reads every pack in a folder: each subfolder that holds a pack.json, in the order of their names. Other
-    /// entries are left alone.
+    /// entries are left alone. When the folder holds a `packs.lock`, as `verify fetch` writes, the folder must hold
+    /// exactly the packs it locks, each unchanged.
     ///
     /// # Errors
     ///
-    /// When the folder cannot be read, a pack cannot be read, or two packs have the same id and version.
+    /// When the folder cannot be read, a pack cannot be read, two packs have the same id and version, or the folder
+    /// does not match its lock.
     pub fn load(dir: impl AsRef<Path>) -> Result<Self, PackError> {
         let dir = dir.as_ref();
         let name = dir.display().to_string();
@@ -35,6 +38,12 @@ impl Library {
             let pack =
                 Pack::load(&folder).map_err(|error| PackError::new(folder.display().to_string(), error.to_string()))?;
             library.insert(pack)?;
+        }
+        let lock = dir.join(LOCK_FILE);
+        if lock.is_file() {
+            let bytes =
+                fs::read(&lock).map_err(|error| PackError::new(lock.display().to_string(), error.to_string()))?;
+            Lock::from_bytes(&bytes)?.verify(&library)?;
         }
         Ok(library)
     }

@@ -388,6 +388,21 @@ fn resolve<'a>(
     set
 }
 
+/// The packs a format pack's `uses` field names in a file, as id and version.
+pub(crate) fn uses_of(text: &str, pack: &Pack) -> Result<Vec<(String, String)>, String> {
+    let root: Value = serde_json::from_str(text).map_err(|error| format!("not JSON: {error}"))?;
+    let mut problems = Vec::new();
+    let asked = uses(pack, Some(&root), &mut problems);
+    match problems.into_iter().next() {
+        Some(problem) => Err(format!(
+            "at {:?}: {}",
+            problem.location,
+            problem.detail.unwrap_or(problem.says)
+        )),
+        None => Ok(asked.into_iter().map(|(id, version, _)| (id, version)).collect()),
+    }
+}
+
 /// The packs a pack's `uses` field names in the file, as id, version and location.
 fn uses(pack: &Pack, root: Option<&Value>, problems: &mut Vec<Problem>) -> Vec<(String, String, String)> {
     let (Some(at), Some(root)) = (&pack.uses, root) else {
@@ -424,8 +439,8 @@ fn uses(pack: &Pack, root: Option<&Value>, problems: &mut Vec<Problem>) -> Vec<(
 }
 
 /// The packs of one check must fit together: every kind a pack names from another pack exists, no two packs share
-/// a problem code, a pack's names do not clash with the names of the packs it depends on, and no pack depends on
-/// itself through others.
+/// a problem code, a pack's names do not clash with the names of the packs it depends on, no pack depends on a pack
+/// of a higher layer, and no pack depends on itself through others.
 fn fit(set: &[&Pack], problems: &mut Vec<Problem>) {
     let by_id: BTreeMap<&str, &Pack> = set.iter().map(|pack| (pack.id(), *pack)).collect();
     let mut codes: BTreeMap<&str, &str> = BTreeMap::new();
@@ -453,6 +468,25 @@ fn fit(set: &[&Pack], problems: &mut Vec<Problem>) {
                 None => {
                     codes.insert(code, pack.id());
                 }
+            }
+        }
+        for dependency in pack.depends.keys().filter_map(|id| by_id.get(id.as_str())) {
+            if let (Some(own), Some(theirs)) = (pack.layer(), dependency.layer()) {
+                if theirs <= own {
+                    continue;
+                }
+                push(
+                    problems,
+                    pack_problem(
+                        pack.id(),
+                        "",
+                        format!(
+                            "the {own} pack {} depends on {}, of the higher layer {theirs}",
+                            pack.id(),
+                            dependency.id()
+                        ),
+                    ),
+                );
             }
         }
         let mut seen: BTreeMap<&str, &str> = pack.names().map(|name| (name, pack.id())).collect();

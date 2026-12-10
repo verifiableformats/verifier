@@ -11,6 +11,8 @@ use std::process::ExitCode;
 use clap::{Parser, Subcommand, ValueEnum};
 use vf_verifier::{Cases, Check, Criteria, Library, Outcome, Pack, PackError, Report, Waivers, sarif};
 
+mod fetch;
+
 #[derive(Parser)]
 #[command(
     name = "verify",
@@ -71,6 +73,24 @@ enum Command {
         /// uses, and the packs they depend on, are found in it.
         #[arg(long = "packs")]
         packs_dir: Option<PathBuf>,
+    },
+    /// Fetch from the catalog the packs a file uses and the packs they depend on, prove where each came from, and
+    /// lock the folder.
+    Fetch {
+        /// A file whose packs to fetch, read through the `uses` field of its format pack.
+        file: Option<PathBuf>,
+        /// A pack folder: the format pack that reads the file's `uses`; the packs it depends on are fetched too.
+        #[arg(long = "pack", requires = "file")]
+        packs: Vec<PathBuf>,
+        /// A pack to fetch, as id@version; give it once per pack.
+        #[arg(long = "use", value_name = "ID@VERSION", required_unless_present = "file")]
+        uses: Vec<String>,
+        /// The folder to fetch into; it is locked in its packs.lock.
+        #[arg(long)]
+        into: PathBuf,
+        /// The catalog: a file or an https address.
+        #[arg(long, default_value = fetch::CATALOG)]
+        catalog: String,
     },
     /// Say what a problem code means, from the packs that define it.
     Explain {
@@ -143,6 +163,13 @@ fn main() -> ExitCode {
             packs,
             packs_dir,
         } => run_test(&cases, &packs, packs_dir.as_deref()),
+        Command::Fetch {
+            file,
+            packs,
+            uses,
+            into,
+            catalog,
+        } => run_fetch(file.as_deref(), &packs, &uses, &into, &catalog),
         Command::Explain { code, packs } => run_explain(&code, &packs),
     };
     match result {
@@ -153,6 +180,59 @@ fn main() -> ExitCode {
             ExitCode::from(2)
         }
     }
+}
+
+fn run_fetch(
+    file: Option<&Path>,
+    dirs: &[PathBuf],
+    uses: &[String],
+    into: &Path,
+    catalog: &str,
+) -> Result<bool, Failure> {
+    let mut asked = Vec::new();
+    for name in uses {
+        match name.split_once('@') {
+            Some((id, version)) if !id.is_empty() && !version.is_empty() => {
+                asked.push((id.to_owned(), version.to_owned()));
+            }
+            _ => return Err(Failure(format!("{name} is not id@version"))),
+        }
+    }
+    if let Some(file) = file {
+        let packs = load_packs(dirs)?;
+        if packs.is_empty() {
+            return Err(Failure(format!(
+                "{}: give the format pack that reads it with --pack",
+                file.display()
+            )));
+        }
+        let text = fs::read_to_string(file).map_err(|error| Failure(format!("{}: {error}", file.display())))?;
+        for pack in &packs {
+            asked.extend(pack.depends().iter().map(|(id, version)| (id.clone(), version.clone())));
+            let named =
+                vf_verifier::uses(&text, pack).map_err(|error| Failure(format!("{}: {error}", file.display())))?;
+            asked.extend(named);
+        }
+    }
+    let web = fetch::Https::new();
+    let run = fetch::Fetch {
+        web: &web,
+        provenance: &fetch::Sigstore,
+        verifier: env!("CARGO_PKG_VERSION"),
+    };
+    let catalog = run.catalog(catalog).map_err(Failure)?;
+    let lock = run.run(&catalog, &asked, into).map_err(Failure)?;
+    for locked in lock.packs() {
+        println!(
+            "{}@{}: from {} at {}",
+            locked.id,
+            locked.version,
+            locked.repository,
+            &locked.commit[..12]
+        );
+    }
+    println!("{}: {} packs, locked", into.display(), lock.packs().len());
+    Ok(true)
 }
 
 fn load_packs(dirs: &[PathBuf]) -> Result<Vec<Pack>, Failure> {

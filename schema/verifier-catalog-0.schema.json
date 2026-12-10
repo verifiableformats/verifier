@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verifiableformats.org/schema/verifier-catalog-0.schema.json",
+  "title": "Verifier pack catalog, version 0",
+  "description": "A catalog of published packs: for each version of each pack, where its archive is, what it must hash to, the repository and commit it was built from, and the packs it depends on. Entries are only ever added; a version that must not be used again is yanked, never removed.",
+  "type": "object",
+  "required": [
+    "packs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "says",
+        "publisher",
+        "official",
+        "repository",
+        "commit",
+        "url",
+        "sha256",
+        "provenance",
+        "verifier"
+      ],
+      "properties": {
+        "id": {
+          "description": "The pack's id, as in its pack.json.",
+          "type": "string",
+          "pattern": "^([a-z0-9]+(-[a-z0-9]+)*\\.)?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "version": {
+          "description": "The pack's version, as in its pack.json.",
+          "type": "string",
+          "pattern": "^(0|[1, -9][0, -9]*)\\.(0|[1, -9][0, -9]*)\\.(0|[1, -9][0, -9]*)(-[0-9A-Za-z.-]+)?$"
+        },
+        "says": {
+          "description": "What the pack checks, as in its pack.json.",
+          "type": "string",
+          "minLength": 1
+        },
+        "publisher": {
+          "description": "The GitHub account that publishes the pack, in small letters. A community pack's id starts with it.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 39
+        },
+        "official": {
+          "description": "Whether the pack is an official pack of the family. An official pack's id has no publisher.",
+          "type": "boolean"
+        },
+        "repository": {
+          "description": "The GitHub repository, as owner/name.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"
+        },
+        "commit": {
+          "description": "The full commit the archive was built from.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "url": {
+          "description": "Where the archive is: an https address.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "The SHA-256 digest of the archive, in small hexadecimal letters."
+        },
+        "provenance": {
+          "description": "Where the Sigstore bundle of the archive's build provenance is: an https address. GitHub makes it when the pack's release workflow attests the archive.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "depends": {
+          "description": "The packs this pack depends on, as in its pack.json.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^([a-z0-9]+(-[a-z0-9]+)*\\.)?[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^(0|[1, -9][0, -9]*)\\.(0|[1, -9][0, -9]*)\\.(0|[1, -9][0, -9]*)(-[0-9A-Za-z.-]+)?$"
+          }
+        },
+        "layer": {
+          "description": "The pack's layer, as in its pack.json.",
+          "enum": [
+            "core",
+            "interface",
+            "domain",
+            "country"
+          ]
+        },
+        "verifier": {
+          "description": "The lowest version of the verifier that reads the pack.",
+          "type": "string",
+          "pattern": "^(0|[1, -9][0, -9]*)\\.(0|[1, -9][0, -9]*)\\.(0|[1, -9][0, -9]*)(-[0-9A-Za-z.-]+)?$"
+        },
+        "yanked": {
+          "description": "Whether this version must no longer be fetched. A yanked entry stays in the catalog.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

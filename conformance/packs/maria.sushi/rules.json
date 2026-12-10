@@ -1,0 +1,10 @@
+[
+  {
+    "id": "maria.sushi.roll.rice",
+    "strength": "craft",
+    "target": "maria.sushi:Roll",
+    "check": "self.rice > 0",
+    "says": "A roll has no rice.",
+    "origin": "verifier conformance"
+  }
+]
