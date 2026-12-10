@@ -424,8 +424,8 @@ fn uses(pack: &Pack, root: Option<&Value>, problems: &mut Vec<Problem>) -> Vec<(
 }
 
 /// The packs of one check must fit together: every kind a pack names from another pack exists, no two packs share
-/// a problem code, a pack's names do not clash with the names of the packs it depends on, and no pack depends on
-/// itself through others.
+/// a problem code, a pack's names do not clash with the names of the packs it depends on, no pack depends on a pack
+/// of a higher layer, and no pack depends on itself through others.
 fn fit(set: &[&Pack], problems: &mut Vec<Problem>) {
     let by_id: BTreeMap<&str, &Pack> = set.iter().map(|pack| (pack.id(), *pack)).collect();
     let mut codes: BTreeMap<&str, &str> = BTreeMap::new();
@@ -453,6 +453,25 @@ fn fit(set: &[&Pack], problems: &mut Vec<Problem>) {
                 None => {
                     codes.insert(code, pack.id());
                 }
+            }
+        }
+        for dependency in pack.depends.keys().filter_map(|id| by_id.get(id.as_str())) {
+            if let (Some(own), Some(theirs)) = (pack.layer(), dependency.layer()) {
+                if theirs <= own {
+                    continue;
+                }
+                push(
+                    problems,
+                    pack_problem(
+                        pack.id(),
+                        "",
+                        format!(
+                            "the {own} pack {} depends on {}, of the higher layer {theirs}",
+                            pack.id(),
+                            dependency.id()
+                        ),
+                    ),
+                );
             }
         }
         let mut seen: BTreeMap<&str, &str> = pack.names().map(|name| (name, pack.id())).collect();

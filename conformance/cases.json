@@ -711,6 +711,30 @@
         "wish.any"
       ],
       "note": "Criteria run beside the packs' rules."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/community-pack.json",
+      "valid": true,
+      "note": "A community pack's id has its publisher before a dot; its kinds and codes start with that id."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/community-rule.json",
+      "valid": false,
+      "problems": [
+        "maria.sushi.roll.rice"
+      ],
+      "note": "A rule of a community pack targets its own kind."
+    },
+    {
+      "pack": "forms",
+      "file": "files/forms/layer-upward.json",
+      "valid": false,
+      "problems": [
+        "verifier.pack"
+      ],
+      "note": "A pack depends only on packs of its own layer or a lower one."
     }
   ]
 }

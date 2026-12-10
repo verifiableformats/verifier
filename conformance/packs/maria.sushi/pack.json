@@ -1,0 +1,12 @@
+{
+  "id": "maria.sushi",
+  "version": "0.1.0",
+  "says": "Sushi rolls, by a publisher of the community.",
+  "layer": "domain",
+  "depends": {
+    "forms": "0.1.0"
+  },
+  "kinds": {
+    "Roll": "Roll.schema.json"
+  }
+}

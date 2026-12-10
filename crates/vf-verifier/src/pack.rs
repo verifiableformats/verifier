@@ -73,6 +73,8 @@ struct Manifest {
     version: String,
     says: String,
     #[serde(default)]
+    layer: Option<Layer>,
+    #[serde(default)]
     source: Option<Source>,
     #[serde(default)]
     depends: BTreeMap<String, String>,
@@ -91,6 +93,35 @@ struct Manifest {
     #[serde(default)]
     graphs: Vec<GraphEntry>,
 }
+
+/// Where a pack stands among the packs of a format, from the lowest. A pack depends only on packs of its own layer
+/// or a lower one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Layer {
+    /// What every file of the format is made of.
+    Core,
+    /// How people see and use what is built.
+    Interface,
+    /// One area of work, such as food or booking.
+    Domain,
+    /// The laws and customs of one country.
+    Country,
+}
+
+impl fmt::Display for Layer {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Core => "core",
+            Self::Interface => "interface",
+            Self::Domain => "domain",
+            Self::Country => "country",
+        })
+    }
+}
+
+/// The ids the engine reports under, which no pack may take.
+const ENGINE_IDS: [&str; 2] = ["verifier", CRITERIA];
 
 /// The work a pack's knowledge was written from.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -178,6 +209,7 @@ pub struct Pack {
     id: String,
     version: String,
     says: String,
+    layer: Option<Layer>,
     source: Option<Source>,
     sha256: String,
     pub(crate) depends: BTreeMap<String, String>,
@@ -260,10 +292,7 @@ impl Pack {
                 .get(name)
                 .ok_or_else(|| PackError::new(name, "the pack has no such file"))
         };
-        let manifest_value = parse("pack.json", file("pack.json")?)?;
-        meets("pack.json", &manifest_value, &PACK_SHAPE)?;
-        let manifest: Manifest =
-            serde_json::from_value(manifest_value).map_err(|error| PackError::new("pack.json", error.to_string()))?;
+        let manifest = read_manifest(file("pack.json")?)?;
         let rules_value = parse("rules.json", file("rules.json")?)?;
         meets("rules.json", &rules_value, &RULES_SHAPE)?;
         let entries: Vec<RuleEntry> =
@@ -327,6 +356,7 @@ impl Pack {
         let (values, graphs) = values_and_graphs(&manifest)?;
         let rules = compile_rules(entries, &phases)?;
         check_rules(&manifest, &rules)?;
+        check_codes(&manifest.id, shape.as_ref().map(|shape| shape.code.as_str()), &rules)?;
 
         let mut digest = Sha256::new();
         for name in read {
@@ -341,6 +371,7 @@ impl Pack {
             id: manifest.id,
             version: manifest.version,
             says: manifest.says,
+            layer: manifest.layer,
             source: manifest.source,
             sha256: report::hex(&digest.finalize()),
             depends: manifest.depends,
@@ -377,6 +408,7 @@ impl Pack {
             id: CRITERIA.to_owned(),
             version: "0.0.0".to_owned(),
             says: "The criteria of the wish the person approved.".to_owned(),
+            layer: None,
             source: None,
             sha256: report::hex(&Sha256::digest(bytes)),
             depends: BTreeMap::new(),
@@ -404,6 +436,11 @@ impl Pack {
     /// What the pack checks, in one plain sentence.
     pub fn says(&self) -> &str {
         &self.says
+    }
+
+    /// The pack's layer, when it says one.
+    pub fn layer(&self) -> Option<Layer> {
+        self.layer
     }
 
     /// The work the pack's knowledge was written from, when it names one.
@@ -521,6 +558,43 @@ fn check_rules(manifest: &Manifest, rules: &[Rule]) -> Result<(), PackError> {
         }
     }
     Ok(())
+}
+
+/// The manifest of a pack, when it meets the pack schema and takes no id of the engine's.
+fn read_manifest(bytes: &[u8]) -> Result<Manifest, PackError> {
+    let value = parse("pack.json", bytes)?;
+    meets("pack.json", &value, &PACK_SHAPE)?;
+    let manifest: Manifest =
+        serde_json::from_value(value).map_err(|error| PackError::new("pack.json", error.to_string()))?;
+    if ENGINE_IDS.contains(&manifest.id.as_str()) {
+        return Err(PackError::new(
+            "pack.json",
+            format!("the id {} is kept for the engine", manifest.id),
+        ));
+    }
+    Ok(manifest)
+}
+
+/// Every code of a community pack, whose id names its publisher, starts with the id and a dot, so that no two packs
+/// of different publishers can share a code.
+fn check_codes(id: &str, shape: Option<&str>, rules: &[Rule]) -> Result<(), PackError> {
+    if !id.contains('.') {
+        return Ok(());
+    }
+    let prefix = format!("{id}.");
+    let shape = shape.map(|code| ("pack.json", code));
+    let rules = rules.iter().map(|rule| ("rules.json", rule.id.as_str()));
+    match shape
+        .into_iter()
+        .chain(rules)
+        .find(|(_, code)| !code.starts_with(&prefix))
+    {
+        None => Ok(()),
+        Some((file, code)) => Err(PackError::new(
+            file,
+            format!("the code {code} does not start with {prefix}, as every code of a community pack does"),
+        )),
+    }
 }
 
 /// A kind a pack names must be one of its own or belong to a pack it depends on.
@@ -664,6 +738,59 @@ mod tests {
 
     fn error(pack: &Value, rules: &Value) -> String {
         Pack::from_files(&files(pack, rules)).unwrap_err().to_string()
+    }
+
+    #[test]
+    fn a_publisher_prefixes_a_community_pack_and_every_code_of_it() {
+        let pack =
+            json!({"id": "maria.sushi", "version": "0.1.0", "says": "x", "shape": {"schema": "file.schema.json"}});
+        let loaded = Pack::from_files(&files(&pack, &json!([rule("maria.sushi.roll.rice")]))).unwrap();
+        assert_eq!(loaded.id(), "maria.sushi");
+        assert_eq!(
+            loaded.shape_code(),
+            Some((
+                "maria.sushi.shape",
+                "The file does not have the shape the maria.sushi pack requires."
+            ))
+        );
+        assert_eq!(
+            error(&pack, &json!([rule("sushi.roll.rice")])),
+            "rules.json: the code sushi.roll.rice does not start with maria.sushi., as every code of a community pack does"
+        );
+        let coded = json!({"id": "maria.sushi", "version": "0.1.0", "says": "x",
+                           "shape": {"schema": "file.schema.json", "code": "sushi.shape"}});
+        assert!(error(&coded, &json!([])).contains("the code sushi.shape does not start with maria.sushi."));
+        let official = json!({"id": "food", "version": "0.1.0", "says": "x"});
+        assert!(Pack::from_files(&files(&official, &json!([rule("menu.price")]))).is_ok());
+        for id in ["a.b.c", "maria.", ".sushi", "Maria.sushi", "maria.2sushi"] {
+            let bad = json!({"id": id, "version": "0.1.0", "says": "x"});
+            assert!(error(&bad, &json!([])).starts_with("pack.json: "), "{id}");
+        }
+    }
+
+    #[test]
+    fn the_engine_keeps_its_own_pack_ids() {
+        for id in ["verifier", "criteria"] {
+            let pack = json!({"id": id, "version": "0.1.0", "says": "x"});
+            assert_eq!(
+                error(&pack, &json!([])),
+                format!("pack.json: the id {id} is kept for the engine")
+            );
+        }
+    }
+
+    #[test]
+    fn a_pack_may_say_its_layer() {
+        let pack = json!({"id": "food", "version": "0.1.0", "says": "x", "layer": "domain"});
+        assert_eq!(
+            Pack::from_files(&files(&pack, &json!([]))).unwrap().layer(),
+            Some(Layer::Domain)
+        );
+        let none = json!({"id": "food", "version": "0.1.0", "says": "x"});
+        assert_eq!(Pack::from_files(&files(&none, &json!([]))).unwrap().layer(), None);
+        let bad = json!({"id": "food", "version": "0.1.0", "says": "x", "layer": "app"});
+        assert!(error(&bad, &json!([])).starts_with("pack.json: "));
+        assert!(Layer::Core < Layer::Interface && Layer::Interface < Layer::Domain && Layer::Domain < Layer::Country);
     }
 
     #[test]

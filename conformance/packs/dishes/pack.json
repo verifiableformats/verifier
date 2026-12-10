@@ -2,6 +2,7 @@
   "id": "dishes",
   "version": "0.2.0",
   "says": "Dishes and their options.",
+  "layer": "domain",
   "shape": {
     "code": "dishes.shape",
     "says": "A dish or an option does not have the shape of its kind."

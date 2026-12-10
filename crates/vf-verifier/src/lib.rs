@@ -30,7 +30,7 @@ mod waiver;
 pub use cases::{Case, Cases, Outcome};
 pub use criteria::Criteria;
 pub use library::Library;
-pub use pack::{PACK_SCHEMA, Pack, PackError, RULES_SCHEMA, Source};
+pub use pack::{Layer, PACK_SCHEMA, Pack, PackError, RULES_SCHEMA, Source};
 pub use report::{EXPRESSION, JSON, KIND, PACK, PackRef, Problem, Report, WAIVER, WaiversRef, sarif};
 pub use rule::{Rule, Strength};
 pub use waiver::{WAIVERS_SCHEMA, Waiver, Waivers, waivable};

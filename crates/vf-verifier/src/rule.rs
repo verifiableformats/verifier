@@ -92,14 +92,28 @@ pub(crate) fn is_kind(text: &str) -> bool {
 /// A kind's pack id and name, when the text names a kind.
 pub(crate) fn split_kind(text: &str) -> Option<(&str, &str)> {
     let (pack, name) = text.split_once(':')?;
-    let pack_ok = pack.starts_with(|c: char| c.is_ascii_lowercase())
-        && !pack.ends_with('-')
-        && !pack.contains("--")
-        && pack
-            .chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+    let pack_ok = is_pack_id(pack);
     let name_ok = name.starts_with(|c: char| c.is_ascii_uppercase()) && name.chars().all(|c| c.is_ascii_alphanumeric());
     (pack_ok && name_ok).then_some((pack, name))
+}
+
+/// Whether a text is a pack id: one word of small letters, digits and single hyphens that starts with a letter, with
+/// for a community pack its publisher's name and a dot before it.
+pub(crate) fn is_pack_id(text: &str) -> bool {
+    let word = |part: &str| {
+        !part.is_empty()
+            && !part.starts_with('-')
+            && !part.ends_with('-')
+            && !part.contains("--")
+            && part
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+    };
+    let (publisher, area) = match text.split_once('.') {
+        Some((publisher, area)) => (Some(publisher), area),
+        None => (None, text),
+    };
+    publisher.is_none_or(word) && word(area) && area.starts_with(|c: char| c.is_ascii_lowercase())
 }
 
 /// A segment of a pattern: one field or item, or every one.
@@ -280,7 +294,21 @@ mod tests {
         assert!(matches!(Selector::parse(""), Ok(Selector::Pattern(_))));
         assert!(Selector::parse("food:menuItem").is_err());
         assert_eq!(split_kind("app-ui:Screen2"), Some(("app-ui", "Screen2")));
-        for text in ["Food:Item", "food:", ":Item", "food-:Item", "food:Item:x", "food::Item"] {
+        assert_eq!(split_kind("maria.sushi:Roll"), Some(("maria.sushi", "Roll")));
+        assert_eq!(split_kind("2b-studio.app:Screen"), Some(("2b-studio.app", "Screen")));
+        for text in [
+            "Food:Item",
+            "food:",
+            ":Item",
+            "food-:Item",
+            "food:Item:x",
+            "food::Item",
+            "a.b.c:Item",
+            ".food:Item",
+            "maria.:Item",
+            "maria.2sushi:Item",
+            "-maria.sushi:Item",
+        ] {
             assert_eq!(split_kind(text), None, "{text}");
         }
     }

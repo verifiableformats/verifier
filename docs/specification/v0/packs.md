@@ -36,9 +36,10 @@ and `rules.json` MUST meet [`verifier-rules-0.schema.json`](https://verifiablefo
 
 | Field     | Required | What it is                                                                                  |
 | --------- | -------- | ------------------------------------------------------------------------------------------- |
-| `id`      | yes      | The pack's name: small letters and digits, words joined by `-`. It never changes.           |
+| `id`      | yes      | The pack's name, see [Ids](#ids). It never changes.                                         |
 | `version` | yes      | The pack's version, in [Semantic Versioning](https://semver.org).                           |
 | `says`    | yes      | What the pack checks, in one plain sentence.                                                |
+| `layer`   | no       | Where the pack stands: `core`, `interface`, `domain` or `country`. See [Layers](#layers).   |
 | `source`  | no       | The `repository` and full `commit` the pack's knowledge was written from.                   |
 | `depends` | no       | The packs this pack builds on, each id with its exact version.                              |
 | `uses`    | no       | Where the file names the packs it uses.                                                     |
@@ -48,6 +49,25 @@ and `rules.json` MUST meet [`verifier-rules-0.schema.json`](https://verifiablefo
 | `phases`  | no       | The names of the phases, in order. Defaults to `["rules"]`.                                 |
 | `values`  | no       | Values computed once, in order, before any rule.                                            |
 | `graphs`  | no       | Graphs over nodes of the file, computed after the values.                                   |
+
+## Ids
+
+An id is small letters and digits, words joined by `-`, starting with a letter: `food`, `country-br`. That is the id of
+an official pack.
+
+A community pack's id is its publisher's name, a dot and such a word: `maria.sushi`. The publisher's name is small
+letters and digits, words joined by `-`, as a GitHub account's name in small letters. Its kinds are written with the
+whole id, `maria.sushi:Roll`, and every one of its problem codes, the shape code included, MUST start with its id and a
+dot, such as `maria.sushi.roll.rice`, so that two publishers never share a code.
+
+The ids `verifier` and `criteria` are kept for the engine: no pack takes them.
+
+## Layers
+
+A pack MAY say its layer, from the lowest: `core` (what every file of a format is made of), `interface` (how people
+see and use what is built), `domain` (one area of work, such as food) and `country` (the laws and customs of one
+country). A pack depends only on packs of its own layer or a lower one: when both say their layer, a pack that depends
+on a pack of a higher layer is the problem `verifier.pack`.
 
 ## Shape
 
@@ -74,6 +94,7 @@ no further, when:
 - two packs of the check have the same problem code;
 - a pack names a value or graph as a pack it depends on does, or two packs it depends on share a name;
 - a pack names a kind that the pack it depends on does not declare;
+- a pack depends on a pack of a higher [layer](#layers);
 - packs depend on each other in a loop.
 
 ## Kinds

@@ -1,0 +1,12 @@
+{
+  "uses": [
+    "maria.sushi@0.1.0"
+  ],
+  "parts": [
+    {
+      "id": "r",
+      "kind": "maria.sushi:Roll",
+      "rice": 0
+    }
+  ]
+}

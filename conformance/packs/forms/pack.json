@@ -2,6 +2,7 @@
   "id": "forms",
   "version": "0.1.0",
   "says": "A file of parts, each of a kind from a pack the file uses.",
+  "layer": "core",
   "shape": {
     "schema": "file.schema.json"
   },
